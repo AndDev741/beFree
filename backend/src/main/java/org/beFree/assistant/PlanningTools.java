@@ -11,13 +11,11 @@ import org.beFree.category.Category;
 import org.beFree.calendar.MonthCycle;
 import org.beFree.goal.Goal;
 import org.beFree.goal.GoalService;
-import org.eclipse.microprofile.config.inject.ConfigProperty;
 import org.jboss.logging.Logger;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.YearMonth;
-import java.time.ZoneId;
 import java.time.format.DateTimeParseException;
 import java.util.List;
 
@@ -44,8 +42,8 @@ public class PlanningTools {
     @Inject
     CurrentUser currentUser;
 
-    @ConfigProperty(name = "befree.zone", defaultValue = "Europe/Lisbon")
-    String zone;
+    @Inject
+    ConversationContext context;
 
     @Tool("Set or change the monthly spending limit for a category")
     @Transactional
@@ -182,7 +180,7 @@ public class PlanningTools {
     @Transactional
     public String contributeToGoal(@P("Existing goal name") String goalName,
                                    @P("Amount in EUR; negative withdraws") BigDecimal amount,
-                                   @P("Date as yyyy-MM-dd, or null for today") String date,
+                                   @P("Leave null when it happened today; yyyy-MM-dd only for another day the user named") String date,
                                    @P("Short note, or null") String note) {
         LOG.infof("tool contributeToGoal(%s, %s, %s)", goalName, amount, date);
         var goal = Goal.findByName(goalName == null ? "" : goalName.trim());
@@ -194,7 +192,7 @@ public class PlanningTools {
         }
         LocalDate when;
         try {
-            when = (date == null || date.isBlank()) ? LocalDate.now(ZoneId.of(zone)) : LocalDate.parse(date.trim());
+            when = (date == null || date.isBlank()) ? context.today() : LocalDate.parse(date.trim());
         } catch (DateTimeParseException e) {
             return "ERROR: date must be yyyy-MM-dd";
         }
@@ -206,9 +204,9 @@ public class PlanningTools {
         }
         BigDecimal saved = goals.saved(goal.get());
         var progress = new GoalService.Progress(goal.get(), saved);
-        return "%s %s EUR %s '%s'. Saved %s of %s%s.".formatted(
+        return "%s %s EUR %s '%s' on %s. Saved %s of %s%s.".formatted(
                 amount.signum() > 0 ? "Added" : "Took", amount.abs(),
-                amount.signum() > 0 ? "to" : "from", goal.get().name,
+                amount.signum() > 0 ? "to" : "from", goal.get().name, context.label(when),
                 saved, goal.get().target,
                 progress.percent() == null ? "" : " (" + progress.percent() + "%)");
     }
@@ -225,7 +223,7 @@ public class PlanningTools {
                     ? "No goals yet. Use createGoal to start one."
                     : "No active goals. %d archived; call goalProgress with includeArchived to see them.".formatted(hidden);
         }
-        LocalDate today = LocalDate.now(ZoneId.of(zone));
+        LocalDate today = context.today();
         StringBuilder out = new StringBuilder(all.isEmpty() ? "No active goals.\n" : "Goals (EUR):\n");
         for (GoalService.Progress p : all) {
             out.append("- %s: %s of %s".formatted(p.goal().name, p.saved(), p.goal().target));
@@ -339,9 +337,62 @@ public class PlanningTools {
                 released > 0 ? ", and %d expense(s) paid from it went back to their months".formatted(released) : "");
     }
 
+    @Tool("Which days a month covers. The user's months follow their pay cycle, so a month labelled 2026-12 may start in late November")
+    @Transactional
+    public String monthDates(@P("Month as yyyy-MM, or null for the current month") String month) {
+        LOG.infof("tool monthDates(%s)", month);
+        YearMonth ym;
+        try {
+            ym = parseMonth(month);
+        } catch (DateTimeParseException e) {
+            return "ERROR: month must be yyyy-MM";
+        }
+        MonthCycle.Start start = cycle.startOf(ym);
+        return "%s. %s. %s".formatted(span(ym),
+                start.custom() ? "Its start day is set for this month only" : "It starts on the usual day",
+                "Months start on day " + cycle.defaultStartDay() + " unless one is set for a single month.");
+    }
+
+    @Tool("Save the day a month starts on, when the user says so ('este mês começou dia 27'). "
+            + "By default it changes only that month; everyMonth true changes the usual start day instead")
+    @Transactional
+    public String setMonthStart(@P("Month as yyyy-MM, or null for the current month") String month,
+                                @P("Day of the calendar month it starts on, 1 to 28. For a month starting on 27 Nov, pass 27") Integer day,
+                                @P("true when the user says every month starts on this day; otherwise null") Boolean everyMonth) {
+        LOG.infof("tool setMonthStart(%s, %s, everyMonth=%s)", month, day, everyMonth);
+        if (day == null) {
+            return "ERROR: day is required";
+        }
+        YearMonth ym;
+        try {
+            ym = parseMonth(month);
+        } catch (DateTimeParseException e) {
+            return "ERROR: month must be yyyy-MM";
+        }
+        try {
+            if (Boolean.TRUE.equals(everyMonth)) {
+                cycle.defaultStartDay(day);
+                String current = span(context.currentMonth());
+                return "Months now start on day %d. %s%s".formatted(day, current,
+                        cycle.startOf(context.currentMonth()).custom() ? " (this month keeps its own start day)." : ".");
+            }
+            cycle.startOf(ym, day);
+        } catch (IllegalArgumentException e) {
+            return "ERROR: " + e.getMessage();
+        }
+        return "Saved. %s. The month before, %s, now ends on %s.".formatted(
+                span(ym), ym.minusMonths(1), cycle.range(ym.minusMonths(1)).to().minusDays(1));
+    }
+
+    /** "2026-12 runs from 2026-11-26 to 2026-12-24". */
+    private String span(YearMonth month) {
+        var range = cycle.range(month);
+        return "%s runs from %s to %s".formatted(month, range.from(), range.to().minusDays(1));
+    }
+
     private YearMonth parseMonth(String month) {
         return (month == null || month.isBlank())
-                ? cycle.current()
+                ? context.currentMonth()
                 : YearMonth.parse(month.trim());
     }
 }

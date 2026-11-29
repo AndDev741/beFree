@@ -30,19 +30,22 @@ public class LoanTools {
     @Inject
     LoanService loans;
 
+    @Inject
+    ConversationContext context;
+
     @Tool("Start tracking money the user lent to someone. When the money left through a recorded expense, pass that expense's id so the loan points at it")
     @Transactional
     public String recordLoan(@P("Who borrowed it, as the user calls them, e.g. 'Pai' or 'Rafaela'") String person,
                              @P("Amount lent, positive") BigDecimal amount,
                              @P("Currency code: EUR, or BRL when the user says reais; null for EUR") String currency,
-                             @P("Date lent as yyyy-MM-dd, or null for today") String date,
+                             @P("Leave null when it was lent today; yyyy-MM-dd only for another day the user named") String date,
                              @P("What it was for, or null") String description,
                              @P("Id of the expense transaction that paid it out, or null") Long transactionId) {
         LOG.infof("tool recordLoan(%s, %s %s, %s, tx=%s)", person, amount, currency, date, transactionId);
         try {
-            Loan loan = loans.lend(person, amount, currency, parseDate(date), description, transactionId);
+            Loan loan = loans.lend(person, amount, currency, dateOrToday(date), description, transactionId);
             return "Loan #%d: %s %s lent to %s on %s%s.".formatted(
-                    loan.id, loan.amount, loan.currency, loan.person, loan.lentOn,
+                    loan.id, loan.amount, loan.currency, loan.person, context.label(loan.lentOn),
                     loan.transaction != null ? ", paid out by transaction #" + loan.transaction.id : "");
         } catch (IllegalArgumentException e) {
             return "ERROR: " + e.getMessage();
@@ -54,7 +57,7 @@ public class LoanTools {
     public String recordLoanRepayment(@P("Loan id from listLoans") long loanId,
                                       @P("Amount paid back, positive") BigDecimal amount,
                                       @P("Currency of the money that came back; null for the loan's own currency") String currency,
-                                      @P("Date as yyyy-MM-dd, or null for today") String date,
+                                      @P("Leave null when it came back today; yyyy-MM-dd only for another day the user named") String date,
                                       @P("Short note, or null") String note) {
         LOG.infof("tool recordLoanRepayment(#%d, %s %s, %s)", loanId, amount, currency, date);
         Loan loan = Loan.findById(loanId);
@@ -62,9 +65,9 @@ public class LoanTools {
             return "ERROR: loan #" + loanId + " not found. Call listLoans to see the open loans.";
         }
         try {
-            LoanRepayment r = loans.repay(loan, amount, currency, parseDate(date), note);
+            LoanRepayment r = loans.repay(loan, amount, currency, dateOrToday(date), note);
             return "Recorded %s %s back from %s on %s. %s".formatted(
-                    r.amount, r.currency, loan.person, r.occurredOn, describe(loans.progress(loan)));
+                    r.amount, r.currency, loan.person, context.label(r.occurredOn), describe(loans.progress(loan)));
         } catch (IllegalArgumentException e) {
             return "ERROR: " + e.getMessage();
         }
@@ -166,9 +169,10 @@ public class LoanTools {
         return s.append('.').toString();
     }
 
-    private static LocalDate parseDate(String date) {
+    /** The day the user named, or the day their message was sent. */
+    private LocalDate dateOrToday(String date) {
         if (date == null || date.isBlank()) {
-            return null;
+            return context.today();
         }
         try {
             return LocalDate.parse(date.trim());

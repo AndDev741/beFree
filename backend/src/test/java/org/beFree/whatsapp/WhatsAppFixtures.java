@@ -11,6 +11,8 @@ final class WhatsAppFixtures {
     static final String APP_SECRET = "test-secret";
     static final String ME = "351911111111";
     static final String TS_2026_09_01 = "1788264000";
+    /** What the assistant sees in front of a message sent at {@link #TS_2026_09_01}: Meta's time, in Lisbon. */
+    static final String STAMP_2026_09_01 = "[Tue 2026-09-01 13:00] ";
 
     private WhatsAppFixtures() {
     }
