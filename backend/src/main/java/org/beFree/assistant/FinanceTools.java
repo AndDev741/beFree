@@ -7,6 +7,7 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import org.beFree.auth.CurrentUser;
 import jakarta.transaction.Transactional;
+import org.beFree.budget.BudgetService;
 import org.beFree.category.Category;
 import org.beFree.transaction.NewTransaction;
 import org.beFree.transaction.Source;
@@ -14,17 +15,16 @@ import org.beFree.calendar.MonthCycle;
 import org.beFree.transaction.Transaction;
 import org.beFree.transaction.TransactionService;
 import org.beFree.transaction.TransactionType;
-import org.eclipse.microprofile.config.inject.ConfigProperty;
 import org.jboss.logging.Logger;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.YearMonth;
-import java.time.ZoneId;
 import java.time.format.DateTimeParseException;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 /**
  * What the assistant can do. Every method returns plain text the model reads
@@ -53,17 +53,21 @@ public class FinanceTools {
     @Inject
     CurrentUser currentUser;
 
-    @ConfigProperty(name = "befree.zone", defaultValue = "Europe/Lisbon")
-    String zone;
+    @Inject
+    BudgetService budgets;
 
-    @Tool("Record one expense or income. Call it once per item: '50 lidl e 12 gasolina' means two calls.")
+    /** At this share of a budget the user wants to hear what is left after each expense. */
+    private static final int BUDGET_WARNING_PERCENT = 80;
+
+    @Tool("Record one expense or income. Call it once per item: '50 lidl e 12 gasolina' means two calls. "
+            + "The result spells out the day saved and, for an expense, how its category's budget stands this month.")
     @Transactional
     public String recordTransaction(
             @P("Positive amount in EUR, e.g. 12.50") BigDecimal amount,
             @P("EXPENSE or INCOME") TransactionType type,
             @P("Short description; null if the user gave none") String description,
             @P("Name of an existing category, or null to leave uncategorised") String categoryName,
-            @P("Date as yyyy-MM-dd, or null for today") String date,
+            @P("Leave null when it happened today. Only for another day the user named (ontem, dia 20) or a document row's own date: yyyy-MM-dd. Never copy a date from earlier messages") String date,
             @P("Name of a savings goal this expense was paid out of, or null when it came out of this month's money") String fromGoal) {
 
         LOG.infof("tool recordTransaction(amount=%s, type=%s, description=%s, category=%s, date=%s, fromGoal=%s)",
@@ -89,7 +93,7 @@ public class FinanceTools {
 
         LocalDate occurredOn;
         try {
-            occurredOn = (date == null || date.isBlank()) ? LocalDate.now(ZoneId.of(zone)) : LocalDate.parse(date.trim());
+            occurredOn = (date == null || date.isBlank()) ? context.today() : LocalDate.parse(date.trim());
         } catch (DateTimeParseException e) {
             return "ERROR: date must be yyyy-MM-dd";
         }
@@ -119,10 +123,52 @@ public class FinanceTools {
             return "ERROR: could not save the transaction (" + e.getClass().getSimpleName() + ")";
         }
         LOG.infof("Recorded transaction #%d via assistant (%s %s %s)", t.id, t.type, t.amount, t.currency);
-        return "Recorded #%d: %s %s %s on %s%s%s".formatted(
-                t.id, t.type, t.amount, t.currency, t.occurredOn,
+        StringBuilder out = new StringBuilder("Recorded #%d: %s %s %s on %s%s%s".formatted(
+                t.id, t.type, t.amount, t.currency, context.label(t.occurredOn),
                 t.category != null ? " in category " + t.category.name : ", uncategorised",
-                t.goal != null ? ", paid out of '" + t.goal.name + "'" : "");
+                t.goal != null ? ", paid out of '" + t.goal.name + "'" : ""));
+        if (date != null && !date.isBlank() && !t.occurredOn.equals(context.today())
+                && !Days.namesADay(scope.map(ConversationContext.Scope::rawInput).orElse(null))
+                && context.firstDateNote()) {
+            out.append("\nCheck: that is not today, and the user's message names no day. Keep it only if the user "
+                    + "or a document they sent gave this date; otherwise fix it now with updateTransaction.");
+        }
+        budgetLine(t).ifPresent(line -> out.append('\n').append(line));
+        return out.toString();
+    }
+
+    /**
+     * How the expense's category stands against its budget in the month the
+     * expense falls in. The model used to work this out from old numbers in its
+     * memory and got it wrong; handing it the figure, and whether it is worth
+     * saying, leaves it nothing to compute.
+     */
+    private Optional<String> budgetLine(Transaction t) {
+        if (t.type != TransactionType.EXPENSE || t.category == null) {
+            return Optional.empty();
+        }
+        if (t.goal != null) {
+            return Optional.of("Paid out of a goal, so it does not count against any budget. Say nothing about budgets.");
+        }
+        YearMonth month = cycle.monthOf(t.occurredOn);
+        String category = t.category.name;
+        return Optional.of(budgets.status(month).stream()
+                .filter(s -> s.category().equals(category))
+                .findFirst()
+                .map(s -> {
+                    Integer percent = s.percentUsed();
+                    boolean high = s.overspent() || (percent != null && percent >= BUDGET_WARNING_PERCENT);
+                    // An old month's budget is history: rows of an imported statement should not each raise it
+                    boolean thisMonth = month.equals(context.currentMonth());
+                    return "Budget %s for %s: spent %s of %s, %s %s%s. %s".formatted(
+                            category, month, s.spent(), s.limitAmount(),
+                            s.overspent() ? "over by" : "left", s.remaining().abs(),
+                            percent != null ? " (" + percent + "%)" : "",
+                            !thisMonth ? "Not the current month: do not mention the budget."
+                                    : high ? "Tell the user what is left (or how far over), with these numbers."
+                                    : "Below " + BUDGET_WARNING_PERCENT + "%: do not mention the budget.");
+                })
+                .orElse("No budget for %s in %s. Say nothing about budgets.".formatted(category, month)));
     }
 
     @Tool("List every existing category name")
@@ -160,7 +206,7 @@ public class FinanceTools {
         LOG.infof("tool monthlySummary(%s)", month);
         YearMonth ym;
         try {
-            ym = (month == null || month.isBlank()) ? cycle.current() : YearMonth.parse(month.trim());
+            ym = (month == null || month.isBlank()) ? context.currentMonth() : YearMonth.parse(month.trim());
         } catch (DateTimeParseException e) {
             return "ERROR: month must be yyyy-MM";
         }
@@ -206,7 +252,7 @@ public class FinanceTools {
         LOG.infof("tool listTransactions(%s, %s)", month, limit);
         YearMonth ym;
         try {
-            ym = (month == null || month.isBlank()) ? cycle.current() : YearMonth.parse(month.trim());
+            ym = (month == null || month.isBlank()) ? context.currentMonth() : YearMonth.parse(month.trim());
         } catch (DateTimeParseException e) {
             return "ERROR: month must be yyyy-MM";
         }
@@ -297,7 +343,7 @@ public class FinanceTools {
     public String updateTransaction(@P("Transaction id") long transactionId,
                                     @P("New positive amount, or null") BigDecimal amount,
                                     @P("New description, or null") String description,
-                                    @P("New date yyyy-MM-dd, or null") String date) {
+                                    @P("New date yyyy-MM-dd, or null to keep it") String date) {
         LOG.infof("tool updateTransaction(#%d, amount=%s, description=%s, date=%s)", transactionId, amount, description, date);
         Transaction t = Transaction.findById(transactionId);
         if (t == null) {
@@ -319,7 +365,7 @@ public class FinanceTools {
                 return "ERROR: date must be yyyy-MM-dd";
             }
         }
-        return "Updated #%d: %s %s %s on %s%s".formatted(t.id, t.type, t.amount, t.currency, t.occurredOn,
+        return "Updated #%d: %s %s %s on %s%s".formatted(t.id, t.type, t.amount, t.currency, context.label(t.occurredOn),
                 t.category != null ? " in category " + t.category.name : "");
     }
 

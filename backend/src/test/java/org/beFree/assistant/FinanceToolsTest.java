@@ -9,8 +9,10 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @QuarkusTest
@@ -101,5 +103,51 @@ class FinanceToolsTest {
         String after = tools.listTransactions("2026-05", 10);
         assertTrue(after.contains("2026-05-03 EXPENSE 9.50 uber para casa"), after);
         assertTrue(tools.updateTransaction(id, new BigDecimal("-1"), null, null).startsWith("ERROR"));
+    }
+
+    private static final LocalDate SAT_14_MAR = LocalDate.of(2026, 3, 14);
+
+    @Test
+    void aMissingDateMeansTheDayTheMessageWasSent() {
+        context.open(Source.WHATSAPP, "wamid.DAY1", "26,80 restaurante", SAT_14_MAR);
+
+        String out = tools.recordTransaction(new BigDecimal("26.80"), TransactionType.EXPENSE, "Burger King", null, null, null);
+
+        assertTrue(out.contains("on 2026-03-14 (Sat, today)"), out);
+        assertEquals(SAT_14_MAR, Transaction.bySourceRef(Source.WHATSAPP, "wamid.DAY1#1").orElseThrow().occurredOn);
+    }
+
+    @Test
+    void aDateTheMessageNeverNamedIsQuestionedOncePerTurn() {
+        // What went wrong on 28 Nov: yesterday's date copied onto today's expenses
+        context.open(Source.WHATSAPP, "wamid.DAY2", "4,86 de Uber para casa", SAT_14_MAR);
+
+        String first = tools.recordTransaction(new BigDecimal("4.86"), TransactionType.EXPENSE, "Uber", null, "2026-03-13", null);
+        String second = tools.recordTransaction(new BigDecimal("2.60"), TransactionType.EXPENSE, "refri", null, "2026-03-13", null);
+
+        assertTrue(first.contains("on 2026-03-13 (Fri, yesterday)"), first);
+        assertTrue(first.contains("Check: that is not today"), first);
+        assertFalse(second.contains("Check:"), second);
+    }
+
+    @Test
+    void aDateTheUserNamedIsTakenAsGiven() {
+        context.open(Source.WHATSAPP, "wamid.DAY3", "ontem 17,65 jantar com amigos", SAT_14_MAR);
+
+        String out = tools.recordTransaction(new BigDecimal("17.65"), TransactionType.EXPENSE, "jantar", null, "2026-03-13", null);
+
+        assertTrue(out.contains("(Fri, yesterday)"), out);
+        assertFalse(out.contains("Check:"), out);
+    }
+
+    @Test
+    void aCorrectedDateIsSpelledOutToo() {
+        context.open(Source.WHATSAPP, "wamid.DAY4", "o uber foi hoje", SAT_14_MAR);
+        String a = tools.recordTransaction(new BigDecimal("3"), TransactionType.EXPENSE, "uber", null, "2026-03-13", null);
+        long id = Long.parseLong(a.substring(a.indexOf('#') + 1, a.indexOf(':')));
+
+        String out = tools.updateTransaction(id, null, null, "2026-03-14");
+
+        assertTrue(out.contains("on 2026-03-14 (Sat, today)"), out);
     }
 }

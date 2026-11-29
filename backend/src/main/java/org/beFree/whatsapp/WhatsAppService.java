@@ -108,7 +108,7 @@ public class WhatsAppService {
 
     private String converse(InboundMessage message, String userText) {
         try {
-            return assistant.chat(currentUser.name(), Source.WHATSAPP, message.id(), userText);
+            return assistant.chat(currentUser.name(), Source.WHATSAPP, message.id(), userText, sentAt(message));
         } catch (Exception e) {
             LOG.warnf(e, "Assistant failed for message %s", message.id());
             return TRY_AGAIN;
@@ -168,6 +168,16 @@ public class WhatsAppService {
             case MediaIngest.Result.Framed(String text) -> converse(message, text);
             case MediaIngest.Result.Rejected(String reason) -> reason;
         };
+    }
+
+    /** Meta sends the moment the user hit send, in epoch seconds. Unreadable means "now". */
+    static Instant sentAt(InboundMessage message) {
+        try {
+            return message.timestamp() == null ? null : Instant.ofEpochSecond(Long.parseLong(message.timestamp().trim()));
+        } catch (NumberFormatException e) {
+            LOG.debugf("Unreadable WhatsApp timestamp '%s' on %s", message.timestamp(), message.id());
+            return null;
+        }
     }
 
     private static String caption(Media media) {

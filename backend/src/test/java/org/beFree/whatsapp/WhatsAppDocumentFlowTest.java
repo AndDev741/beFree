@@ -65,7 +65,7 @@ class WhatsAppDocumentFlowTest {
 
         var toAssistant = ArgumentCaptor.forClass(String.class);
         verify(assistant).chat(eq(OWNER), anyString(), toAssistant.capture());
-        assertTrue(toAssistant.getValue().startsWith("[The user sent a PDF document \"extrato.pdf\" (2 pages)]"), toAssistant.getValue());
+        assertTrue(toAssistant.getValue().startsWith(WhatsAppFixtures.STAMP_2026_09_01 + "[The user sent a PDF document \"extrato.pdf\" (2 pages)]"), toAssistant.getValue());
         assertTrue(toAssistant.getValue().contains("01-09 LIDL -50.00"));
         var reply = ArgumentCaptor.forClass(SendTextRequest.class);
         verify(whatsapp).sendMessage(any(), any(), reply.capture());

@@ -6,6 +6,7 @@ import org.beFree.assistant.ConversationContext;
 import org.beFree.goal.GoalContribution;
 import org.beFree.assistant.FinanceTools;
 import org.beFree.assistant.PlanningTools;
+import org.beFree.calendar.MonthCycle;
 import org.beFree.transaction.Source;
 import org.beFree.transaction.Transaction;
 import org.beFree.transaction.TransactionType;
@@ -13,6 +14,8 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.YearMonth;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -29,6 +32,9 @@ class BudgetAndGoalToolsTest {
 
     @Inject
     ConversationContext context;
+
+    @Inject
+    MonthCycle cycle;
 
     @AfterEach
     void closeContext() {
@@ -187,5 +193,57 @@ class BudgetAndGoalToolsTest {
 
         String summary = finance.monthlySummary("2026-08");
         assertFalse(summary.contains("150"), summary);
+    }
+
+    @Test
+    void anExpenseReportsItsBudgetAndWhetherToMentionIt() {
+        finance.createCategory("Cafes");
+        planning.setBudget("Cafes", new BigDecimal("100"), "2026-04");
+        context.open(Source.WHATSAPP, "wamid.BUD4", "café", LocalDate.of(2026, 4, 10));
+
+        String low = finance.recordTransaction(new BigDecimal("30"), TransactionType.EXPENSE, "café", "Cafes", null, null);
+        assertTrue(low.contains("Budget Cafes for 2026-04: spent 30.00 of 100.00, left 70.00 (30%)."), low);
+        assertTrue(low.contains("do not mention the budget"), low);
+
+        String high = finance.recordTransaction(new BigDecimal("55"), TransactionType.EXPENSE, "café", "Cafes", null, null);
+        assertTrue(high.contains("spent 85.00 of 100.00, left 15.00 (85%)."), high);
+        assertTrue(high.contains("Tell the user what is left"), high);
+
+        // A row from an older month, as in a statement import, stays quiet
+        planning.setBudget("Cafes", new BigDecimal("50"), "2026-03");
+        String old = finance.recordTransaction(new BigDecimal("90"), TransactionType.EXPENSE, "café", "Cafes", "2026-03-02", null);
+        assertTrue(old.contains("Not the current month: do not mention the budget."), old);
+    }
+
+    @Test
+    void anExpenseWithoutABudgetSaysSo() {
+        finance.createCategory("Livros");
+        context.open(Source.WHATSAPP, "wamid.BUD5", "livro", LocalDate.of(2026, 4, 11));
+
+        String out = finance.recordTransaction(new BigDecimal("12.90"), TransactionType.EXPENSE, "livro", "Livros", null, null);
+
+        assertTrue(out.contains("No budget for Livros in 2026-04. Say nothing about budgets."), out);
+    }
+
+    @Test
+    void theMonthStartCanBeSetFromTheChat() {
+        context.open(Source.WHATSAPP, "wamid.MON1", "este mês começou dia 27", LocalDate.of(2026, 7, 28));
+        try {
+            String every = planning.setMonthStart(null, 25, true);
+            assertTrue(every.startsWith("Months now start on day 25. 2026-08 runs from 2026-07-25 to 2026-08-24"), every);
+
+            String one = planning.setMonthStart(null, 27, null);
+            assertTrue(one.contains("2026-08 runs from 2026-07-27 to 2026-08-24"), one);
+            assertTrue(one.contains("The month before, 2026-07, now ends on 2026-07-26."), one);
+
+            String dates = planning.monthDates(null);
+            assertTrue(dates.startsWith("2026-08 runs from 2026-07-27 to 2026-08-24."), dates);
+            assertTrue(dates.contains("set for this month only"), dates);
+
+            assertTrue(planning.setMonthStart(null, 31, null).startsWith("ERROR"));
+        } finally {
+            cycle.clearStartOf(YearMonth.of(2026, 8));
+            cycle.defaultStartDay(1);
+        }
     }
 }

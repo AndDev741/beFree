@@ -67,7 +67,7 @@ class WhatsAppWebhookResourceTest {
 
     @Test
     void signedTextReachesTheAssistantAndTheReplyGoesBack() {
-        when(assistant.chat(eq(OWNER), anyString(), eq("12,50 almoço"))).thenReturn("✅ #1 12.50 EUR almoço");
+        when(assistant.chat(eq(OWNER), anyString(), eq(WhatsAppFixtures.STAMP_2026_09_01 + "12,50 almoço"))).thenReturn("✅ #1 12.50 EUR almoço");
 
         String body = payload(ME, "wamid.A1", "12,50 almoço");
         post(body, sign(body), 200);

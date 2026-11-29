@@ -11,7 +11,7 @@
 
 beFree keeps one person's money in order. You tell it what you spent over WhatsApp or in the app's chat, and an AI assistant writes it to a ledger that you also see on a web dashboard. The dashboard shows where the month went, how each budget is doing and how far along your savings goals are.
 
-The assistant touches your data through a fixed set of tools: record, list, edit, summarise, budgets and goals. Every number it quotes comes from the database.
+The assistant touches your data through a fixed set of tools: record, list, edit, summarise, budgets, goals, loans and the day your month starts. Every number it quotes comes from the database.
 
 ```text
 you      3 café

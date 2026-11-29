@@ -65,7 +65,7 @@ class WhatsAppAudioFlowTest {
 
         var toAssistant = ArgumentCaptor.forClass(String.class);
         verify(assistant).chat(eq(OWNER), anyString(), toAssistant.capture());
-        assertEquals("[Voice message transcript]\ngastei doze euros e cinquenta no almoço", toAssistant.getValue());
+        assertEquals(WhatsAppFixtures.STAMP_2026_09_01 + "[Voice message transcript]\ngastei doze euros e cinquenta no almoço", toAssistant.getValue());
         var reply = ArgumentCaptor.forClass(SendTextRequest.class);
         verify(whatsapp).sendMessage(any(), any(), reply.capture());
         assertEquals("✅ #9 12.50 EUR almoço", reply.getValue().text().body());

@@ -61,7 +61,7 @@ class WhatsAppImageFlowTest {
 
         var toAssistant = ArgumentCaptor.forClass(String.class);
         verify(assistant).chat(eq(OWNER), anyString(), toAssistant.capture());
-        assertTrue(toAssistant.getValue().startsWith("[The user sent an image with the caption: \"almoço de hoje\"]"), toAssistant.getValue());
+        assertTrue(toAssistant.getValue().startsWith(WhatsAppFixtures.STAMP_2026_09_01 + "[The user sent an image with the caption: \"almoço de hoje\"]"), toAssistant.getValue());
         assertTrue(toAssistant.getValue().contains("12.50 EUR | EXPENSE | Restaurante Tia Alice"));
 
         var reply = ArgumentCaptor.forClass(SendTextRequest.class);
