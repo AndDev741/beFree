@@ -134,6 +134,15 @@ td.r { text-align: right; font-weight: 600; }
   color: color-mix(in srgb, var(--d3) 75%, var(--ink));
 }
 .rowbtns { display: flex; gap: 2px; justify-content: flex-end; }
+.sorth { display: inline-flex; align-items: center; gap: 4px; font-size: inherit; font-weight: inherit; padding: 2px 0; transition: color .15s; }
+.sorth svg { opacity: .5; }
+.sorth:hover, .sorth.on { color: var(--ink); }
+.sorth.on { font-weight: 600; }
+.sorth.on svg { opacity: 1; }
+tr.filters th { padding: 0 8px 10px 0; font-weight: 400; }
+tr.filters th:nth-child(4), tr.filters th:last-child { padding-right: 0; }
+td.nomatch { padding: 22px 0; text-align: center; color: var(--ink-2); font-size: 13px; }
+.linkbtn { color: var(--ink); text-decoration: underline; text-underline-offset: 2px; }
 
 /* forms */
 .field { display: flex; flex-direction: column; gap: 6px; }
@@ -292,6 +301,8 @@ td.r { text-align: right; font-weight: 600; }
   .rail.open { display: flex; position: fixed; inset: 58px 0 0; width: auto; height: auto; z-index: 30; border-left: 0; }
   .nav { display: none; }
   .content { padding-bottom: 86px; }
+  tr.filters th { padding-right: 4px; }
+  tr.filters .input.mini { padding: 0 2px 0 5px; font-size: 12px; }
   .tabbar {
     display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 25;
     border-top: 1px solid var(--hair); background: var(--surface);
