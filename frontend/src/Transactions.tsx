@@ -1,7 +1,8 @@
-import { useEffect, useState, type FormEvent } from 'react';
-import { Check, PencilSimple, Plus, Receipt, Trash, X } from '@phosphor-icons/react';
+import { useEffect, useMemo, useState, type CSSProperties, type FormEvent } from 'react';
+import {
+  CaretDown, CaretUp, CaretUpDown, Check, FunnelSimpleX, PencilSimple, PiggyBank, Plus, Receipt, Trash, X,
+} from '@phosphor-icons/react';
 import { api, currentMonth, eur, monthLabel, type Transaction, type TransactionType } from './api';
-import { PiggyBank } from '@phosphor-icons/react';
 import { useLoad } from './hooks';
 import { Card, CategoryField, Empty, ErrorBanner, Skeleton } from './ui';
 
@@ -37,6 +38,85 @@ function defaultDate(month: string, startDay: number) {
 const dayLabel = (iso: string) =>
   new Date(iso + 'T00:00:00').toLocaleDateString('pt-PT', { day: '2-digit', month: 'short' });
 
+type SortKey = 'date' | 'description' | 'category' | 'amount';
+type SortDir = 'asc' | 'desc';
+interface Sort { key: SortKey; dir: SortDir }
+
+/** Newest on top, so what you just registered is the first thing you see. */
+const DEFAULT_SORT: Sort = { key: 'date', dir: 'desc' };
+
+/** The way a column sorts on its first click: dates and amounts biggest first, words from A. */
+const FIRST_DIR: Record<SortKey, SortDir> = { date: 'desc', amount: 'desc', description: 'asc', category: 'asc' };
+
+const NO_CATEGORY = '__none__';
+
+interface Filters {
+  text: string;
+  /** A category name, NO_CATEGORY, or empty for all of them. */
+  category: string;
+  type: TransactionType | '';
+}
+
+const NO_FILTERS: Filters = { text: '', category: '', type: '' };
+
+const collator = new Intl.Collator('pt-PT', { sensitivity: 'base', numeric: true });
+
+/** Lower case without accents, so "cafe" finds "Café". */
+const fold = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
+
+function sortRows(rows: Transaction[], { key, dir }: Sort): Transaction[] {
+  const sign = dir === 'asc' ? 1 : -1;
+  return [...rows].sort((a, b) => {
+    if (key === 'date') {
+      return (a.occurredOn.localeCompare(b.occurredOn) || a.id - b.id) * sign;
+    }
+    if (key === 'amount') {
+      const byAmount = (a.amount - b.amount) * sign;
+      if (byAmount) return byAmount;
+    } else {
+      const x = key === 'description' ? a.description : a.category;
+      const y = key === 'description' ? b.description : b.category;
+      // Rows with nothing to compare stay at the bottom whichever way you sort
+      if (!x !== !y) return x ? -1 : 1;
+      const byText = x && y ? collator.compare(x, y) * sign : 0;
+      if (byText) return byText;
+    }
+    // Ties show the newest entry first
+    return b.occurredOn.localeCompare(a.occurredOn) || b.id - a.id;
+  });
+}
+
+function matches(t: Transaction, f: Filters): boolean {
+  if (f.type && t.type !== f.type) return false;
+  if (f.category === NO_CATEGORY ? t.category !== null : f.category && t.category !== f.category) return false;
+  const needle = fold(f.text.trim());
+  if (!needle) return true;
+  return [t.description, t.category, t.goal].some((s) => s && fold(s).includes(needle));
+}
+
+function SortHeader({ label, column, sort, onSort, style, right }: {
+  label: string;
+  column: SortKey;
+  sort: Sort;
+  onSort: (column: SortKey) => void;
+  style?: CSSProperties;
+  right?: boolean;
+}) {
+  const active = sort.key === column;
+  const Icon = !active ? CaretUpDown : sort.dir === 'asc' ? CaretUp : CaretDown;
+  return (
+    <th
+      style={{ ...style, textAlign: right ? 'right' : undefined }}
+      aria-sort={active ? (sort.dir === 'asc' ? 'ascending' : 'descending') : 'none'}
+    >
+      <button type="button" className={active ? 'sorth on' : 'sorth'} onClick={() => onSort(column)}>
+        {label}
+        <Icon size={11} weight="bold" />
+      </button>
+    </th>
+  );
+}
+
 export function Transactions({ month, revision, onChanged, startDay }: Props) {
   const list = useLoad(() => api.transactions(month), `tx:${month}:${revision}`);
   const categories = useLoad(() => api.categories(), `cat:${revision}`);
@@ -51,6 +131,8 @@ export function Transactions({ month, revision, onChanged, startDay }: Props) {
   const [busy, setBusy] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [editing, setEditing] = useState<Draft | null>(null);
+  const [sort, setSort] = useState<Sort>(DEFAULT_SORT);
+  const [filters, setFilters] = useState<Filters>(NO_FILTERS);
 
   // Changing month up in the header should move the default date with it
   useEffect(() => setOccurredOn(defaultDate(month, startDay)), [month, startDay]);
@@ -109,6 +191,23 @@ export function Transactions({ month, revision, onChanged, startDay }: Props) {
   // Only a jar with something in it can pay for anything
   const jars = (goals.data ?? []).filter((g) => g.saved > 0);
 
+  const visible = useMemo(
+    () => sortRows(rows.filter((t) => matches(t, filters)), sort),
+    [rows, filters, sort],
+  );
+  // The category filter only offers what this month has, so no choice comes back empty
+  const monthCats = useMemo(
+    () => [...new Set(rows.flatMap((t) => (t.category ? [t.category] : [])))].sort(collator.compare),
+    [rows],
+  );
+  const filtering = filters.text.trim() !== '' || filters.category !== '' || filters.type !== '';
+
+  function sortBy(column: SortKey) {
+    setSort((s) => (s.key === column
+      ? { key: column, dir: s.dir === 'asc' ? 'desc' : 'asc' }
+      : { key: column, dir: FIRST_DIR[column] }));
+  }
+
   return (
     <>
       <Card title="Novo movimento" hint={monthLabel(month)}>
@@ -161,7 +260,12 @@ export function Transactions({ month, revision, onChanged, startDay }: Props) {
         {formError && <p className="err" style={{ marginTop: 10 }}>{formError}</p>}
       </Card>
 
-      <Card title="Movimentos" hint={rows.length ? `${rows.length} em ${monthLabel(month)}` : undefined}>
+      <Card
+        title="Movimentos"
+        hint={!rows.length ? undefined
+          : filtering ? `${visible.length} de ${rows.length} em ${monthLabel(month)}`
+          : `${rows.length} em ${monthLabel(month)}`}
+      >
         {list.error ? (
           <ErrorBanner message={list.error} onRetry={list.reload} />
         ) : list.loading ? (
@@ -176,15 +280,73 @@ export function Transactions({ month, revision, onChanged, startDay }: Props) {
           <table>
             <thead>
               <tr>
-                <th style={{ width: 78 }}>Data</th>
-                <th>Descrição</th>
-                <th style={{ width: 130 }}>Categoria</th>
-                <th style={{ width: 110, textAlign: 'right' }}>Valor</th>
+                <SortHeader label="Data" column="date" sort={sort} onSort={sortBy} style={{ width: 78 }} />
+                <SortHeader label="Descrição" column="description" sort={sort} onSort={sortBy} />
+                <SortHeader label="Categoria" column="category" sort={sort} onSort={sortBy} style={{ width: 130 }} />
+                <SortHeader label="Valor" column="amount" sort={sort} onSort={sortBy} style={{ width: 110 }} right />
                 <th style={{ width: 66 }} />
+              </tr>
+              <tr className="filters">
+                <th />
+                <th>
+                  <input
+                    className="input mini"
+                    type="search"
+                    placeholder="procurar"
+                    aria-label="Procurar nos movimentos"
+                    value={filters.text}
+                    onChange={(e) => setFilters({ ...filters, text: e.target.value })}
+                  />
+                </th>
+                <th>
+                  <select
+                    className="input mini"
+                    aria-label="Filtrar por categoria"
+                    value={filters.category}
+                    onChange={(e) => setFilters({ ...filters, category: e.target.value })}
+                  >
+                    <option value="">Todas</option>
+                    {monthCats.map((c) => <option key={c} value={c}>{c}</option>)}
+                    {/* Moving to a month without it should not hide which category is filtering */}
+                    {filters.category && filters.category !== NO_CATEGORY && !monthCats.includes(filters.category) && (
+                      <option value={filters.category}>{filters.category}</option>
+                    )}
+                    <option value={NO_CATEGORY}>Sem categoria</option>
+                  </select>
+                </th>
+                <th>
+                  <select
+                    className="input mini"
+                    aria-label="Filtrar por tipo"
+                    value={filters.type}
+                    onChange={(e) => setFilters({ ...filters, type: e.target.value as Filters['type'] })}
+                  >
+                    <option value="">Tudo</option>
+                    <option value="EXPENSE">Gastos</option>
+                    <option value="INCOME">Entradas</option>
+                  </select>
+                </th>
+                <th>
+                  {filtering && (
+                    <div className="rowbtns">
+                      <button className="iconbtn" onClick={() => setFilters(NO_FILTERS)} aria-label="Limpar filtros" title="Limpar filtros">
+                        <FunnelSimpleX size={15} />
+                      </button>
+                    </div>
+                  )}
+                </th>
               </tr>
             </thead>
             <tbody>
-              {rows.map((t) =>
+              {visible.length === 0 && (
+                <tr>
+                  <td colSpan={5} className="nomatch">
+                    Nenhum movimento com estes filtros.{' '}
+                    <button type="button" className="linkbtn" onClick={() => setFilters(NO_FILTERS)}>Limpar filtros</button>
+                  </td>
+                </tr>
+              )}
+              {visible.map((t) =>
                 editing?.id === t.id ? (
                   <tr key={t.id}>
                     <td>
