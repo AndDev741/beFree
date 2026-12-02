@@ -83,8 +83,9 @@ public class AssistantService {
      * this and still wrote yesterday's on new expenses, and it did not know the
      * user's months follow a pay cycle, so it started summing its own windows.
      * Both now come from the same {@link MonthCycle} every screen uses.
+     * An outside agent asks for the same lines through the MCP tool "today".
      */
-    String calendar(LocalDate today) {
+    public String calendar(LocalDate today) {
         YearMonth current = cycle.monthOf(today);
         YearMonth previous = current.minusMonths(1);
         return """

@@ -422,6 +422,11 @@ export function Transactions({ month, revision, onChanged, startDay }: Props) {
                     <td>
                       {t.description || <span style={{ color: 'var(--ink-3)' }}>sem descrição</span>}
                       {t.source === 'WHATSAPP' && <span className="tag" style={{ marginLeft: 8 }}>whatsapp</span>}
+                      {t.source === 'MCP' && (
+                        <span className="tag" style={{ marginLeft: 8 }} title="Registado por uma aplicação ligada">
+                          mcp
+                        </span>
+                      )}
                     </td>
                     <td>
                       {t.category ? <span className="tag">{t.category}</span> : null}

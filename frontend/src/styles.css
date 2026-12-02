@@ -180,6 +180,12 @@ td.nomatch { padding: 22px 0; text-align: center; color: var(--ink-2); font-size
 .loginwrap { display: grid; place-items: center; min-height: 100dvh; padding: 20px; }
 .loginbox { width: 100%; max-width: 340px; display: flex; flex-direction: column; gap: 14px; }
 
+/* an outside app asking to be let in */
+.loginbox.consent { max-width: 400px; gap: 18px; }
+.asktitle { margin: 0; font-size: 19px; font-weight: 600; letter-spacing: -.02em; line-height: 1.3; overflow-wrap: anywhere; }
+.consent .seg { align-self: flex-start; }
+.consent .help { font-size: 12.5px; color: var(--ink-2); margin: 0; }
+
 
 /* month navigator */
 .monthnav { display: flex; align-items: center; gap: 2px; }
@@ -281,7 +287,11 @@ td.nomatch { padding: 22px 0; text-align: center; color: var(--ink-2); font-size
   position: absolute; right: 0; top: calc(100% + 8px); z-index: 50; width: 288px;
   background: var(--surface); border: 1px solid var(--hair); border-radius: var(--r-box);
   padding: 14px 15px; box-shadow: var(--shadow);
+  max-height: calc(100dvh - 76px); overflow-y: auto;
 }
+.popsection { margin: 16px 0 6px; padding-top: 14px; border-top: 1px solid var(--hair); }
+.approw { display: flex; align-items: center; gap: 8px; }
+.appname { font-size: 13px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mlabel small { display: block; font-size: 10.5px; font-weight: 400; color: var(--ink-3); text-transform: none; margin-top: -2px; }
 .mlabel { line-height: 1.2; }
 
@@ -299,6 +309,8 @@ td.nomatch { padding: 22px 0; text-align: center; color: var(--ink-2); font-size
 
   .rail { display: none; }
   .rail.open { display: flex; position: fixed; inset: 58px 0 0; width: auto; height: auto; z-index: 30; border-left: 0; }
+  /* The open assistant covers the page, and the settings panel hangs off the bar: the bar goes on top */
+  .appbar { z-index: 35; }
   .nav { display: none; }
   .content { padding-bottom: 86px; }
   tr.filters th { padding-right: 4px; }

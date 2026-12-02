@@ -4,5 +4,7 @@ package org.beFree.transaction;
 public enum Source {
     MANUAL,
     WHATSAPP,
-    OPEN_BANKING
+    OPEN_BANKING,
+    /** Written by an outside agent through the MCP endpoint. */
+    MCP
 }

@@ -28,6 +28,7 @@ beFree   ✅ #52 3.00 EUR café (Food)
 - **One conversation.** WhatsApp and the in-app chat share a thread, so "apaga o último" works from either.
 - **Budgets.** A monthly limit per category, checked against the month's transactions when you ask.
 - **Savings goals.** Money set aside for later, with an opening balance, a target date and the monthly amount to put aside. An expense can come out of a goal's jar and stays out of the month's spending. A goal you are done with can be archived: it leaves the active list and keeps its history.
+- **Open to other agents.** Claude and any agent that speaks MCP can work on the ledger with the tools the assistant has. You approve each one on a consent screen and can limit it to reading.
 - **Months that start when yours does.** The month begins on any day from 1 to 28, with an exception for a single month when pay day slips.
 - **Single owner, locked down.** One account with a bcrypt hash and a 14-day session cookie. The WhatsApp webhook checks Meta's HMAC signature, answers only numbers on an allow-list and handles each message once, even when Meta redelivers it.
 
@@ -38,8 +39,9 @@ flowchart LR
   P[WhatsApp] --> M[Meta Cloud API]
   M -->|signed webhook| N[nginx]
   U[Browser] --> N
+  A[Claude or another agent] -->|MCP| N
   N -->|static app| U
-  N -->|/api, /webhooks| B[Quarkus backend]
+  N -->|/api, /webhooks, /mcp, /oauth| B[Quarkus backend]
   B --> DB[(Postgres)]
   B -->|tool calls| L[DeepSeek]
   B -->|voice notes| T[Whisper transcription]
@@ -70,6 +72,24 @@ Open http://localhost:5173 and sign in as `andre` with the password `befree-dev`
 > [!TIP]
 > The assistant stays off until it has a key, and chat replies with a configuration notice. To turn it on, start the backend with `QUARKUS_LANGCHAIN4J_OPENAI_API_KEY=<your DeepSeek key> ./mvnw quarkus:dev`. Voice notes need `BEFREE_TRANSCRIPTION_API_KEY` as well.
 
+## Connect Claude or another agent
+
+beFree serves the Model Context Protocol at `/mcp`. An agent connected there gets the assistant's 28 tools and one more, `today`, which tells it the date and the month that is running.
+
+In Claude on the web or the desktop app, open Settings, go to Connectors, choose "Add custom connector" and paste `https://<your host>/mcp`. Claude sends you to beFree, where you sign in and approve the connection. In Claude Code:
+
+```sh
+claude mcp add --transport http befree https://<your host>/mcp
+```
+
+Then run `/mcp` inside a session to sign in.
+
+The consent screen asks how much the agent may do. "Ler e alterar" gives it every tool, and "Só ler" leaves it the eight that read. The settings panel in the app lists the connected apps, and removing one there ends its access at once. A movement an agent records carries an `mcp` tag in the app.
+
+Sign-in is OAuth 2.1 with PKCE, with beFree as its own authorization server. An app registers itself, so there is no client id to copy around. A code is sent only to a redirect address listed in `BEFREE_OAUTH_ALLOWED_REDIRECT_URIS` or to a program on your own machine. Access tokens last an hour, and every refresh retires the refresh token it used. A token opens `/mcp` only, while `/api` keeps answering to the session cookie.
+
+Claude on the web calls from Anthropic's servers and cannot reach a laptop. To try the endpoint locally, start both dev servers and point Claude Code at `http://localhost:5173/mcp`.
+
 ## Configuration
 
 Production reads its settings from the environment.
@@ -85,6 +105,8 @@ Production reads its settings from the environment.
 | `WHATSAPP_VERIFY_TOKEN` | Answers Meta's one-time webhook verification |
 | `WHATSAPP_APP_SECRET` | Checks the webhook signature. A call without a valid one gets 401 |
 | `WHATSAPP_ALLOWED_PHONES` | Comma-separated senders the assistant answers, in international format without the `+`. Everyone else gets silence |
+| `BEFREE_PUBLIC_URL` | The address agents reach beFree on, such as `https://befree.example.com`. Optional. When it is empty the backend reads the address from the `Host` and `X-Forwarded-Proto` headers of each request |
+| `BEFREE_OAUTH_ALLOWED_REDIRECT_URIS` | Comma-separated redirect addresses an app may register for sign-in. Defaults to Claude's two callbacks. A program on your own machine is always accepted |
 
 `befree.zone` sets the time zone for "today" in chat and for dates without a year. It defaults to `Europe/Lisbon`.
 
@@ -94,7 +116,7 @@ Point the Meta webhook at `/webhooks/whatsapp`.
 
 | Folder | What | Stack |
 |---|---|---|
-| [`backend/`](backend) | REST API, assistant, WhatsApp webhook and the Flyway schema | Quarkus 3 on Java 25, Hibernate Panache, Postgres, LangChain4j |
+| [`backend/`](backend) | REST API, assistant, WhatsApp webhook, MCP endpoint and the Flyway schema | Quarkus 3 on Java 25, Hibernate Panache, Postgres, LangChain4j |
 | [`frontend/`](frontend) | The dashboard and the in-app chat | React 19, Vite, TypeScript |
 | [`deploy/`](deploy) | How production runs. The manifests live in [be-infra](https://github.com/AndDev741/be-infra) | Markdown |
 
@@ -105,6 +127,8 @@ The backend packages under `org.beFree`:
 | `api` | Resources for the summary, budgets, goals, settings, chat and session |
 | `assistant` | The LangChain4j service, its tools, chat memory in Postgres and the vision reader |
 | `whatsapp` | The webhook, the signature check, the Graph API client and message handling |
+| `mcp` | The tools an outside agent calls. Each one hands over to the assistant tool of the same name |
+| `oauth` | The authorization server behind `/mcp`: app registration, consent, tokens and the bearer check |
 | `media` | Intake of photos, voice notes and PDFs |
 | `transaction`, `category`, `budget`, `goal`, `calendar` | The ledger, budgets, savings goals and the month cycle |
 | `auth` | The owner account and sign-in |
@@ -126,6 +150,6 @@ Some bugs only show in the native binary, so the integration tests run against i
 
 ## Deploy
 
-On every push to `main`, CI runs the backend tests, builds a native image and a frontend image, and pushes both to GHCR. Flux in [be-infra](https://github.com/AndDev741/be-infra) picks up the new `:latest` digest and rolls it out within a few minutes. Production is a single k3s node where nginx serves the app and proxies `/api` and `/webhooks` to the backend, so the browser and Meta talk to one origin. The native image targets x86-64-v2 to run on CPUs without AVX2.
+On every push to `main`, CI runs the backend tests, builds a native image and a frontend image, and pushes both to GHCR. Flux in [be-infra](https://github.com/AndDev741/be-infra) picks up the new `:latest` digest and rolls it out within a few minutes. Production is a single k3s node where nginx serves the app and proxies `/api`, `/webhooks`, `/mcp` and `/oauth` to the backend, so the browser, Meta and outside agents talk to one origin. The native image targets x86-64-v2 to run on CPUs without AVX2.
 
 [`deploy/README.md`](deploy/README.md) covers the rollout, the rollback, the backups and the webhook URL.
