@@ -10,13 +10,17 @@ up nightly, with a weekly restore drill, by beConscient's backup job
 
 ```
 Cloudflare Tunnel ──> Traefik (befree.beyouweb.com) ──> befree-frontend (nginx)
-                                                          ├── /            static SPA
-                                                          ├── /api/*       befree-backend
-                                                          └── /webhooks/*  befree-backend
+                                                          ├── /                      static SPA
+                                                          ├── /oauth/authorize       static SPA (consent screen)
+                                                          ├── /api/*                 befree-backend
+                                                          ├── /webhooks/*            befree-backend
+                                                          ├── /mcp                   befree-backend
+                                                          ├── /oauth/*               befree-backend
+                                                          └── /.well-known/oauth-*   befree-backend
 ```
 
-nginx serves the SPA and proxies `/api` and `/webhooks` to the backend, so the
-browser, the phone and Meta all talk to one origin.
+nginx serves the SPA and proxies the rest to the backend, so the browser, the
+phone, Meta and outside agents all talk to one origin.
 
 ## Rolling out
 
@@ -36,6 +40,16 @@ manual backup first (`kubectl -n beconscient create job --from=cronjob/backup ba
 - The webhook URL does not change. Meta keeps calling
   `https://befree.beyouweb.com/webhooks/whatsapp`; nginx forwards it untouched,
   which matters because the signature covers the raw body.
+- Outside agents connect at `https://befree.beyouweb.com/mcp`. The backend
+  writes that address into its OAuth documents, and it reads it from the `Host`
+  and `X-Forwarded-Proto` headers that Traefik and nginx pass along. Setting
+  `BEFREE_PUBLIC_URL` on the backend pins it.
+- Claude calls `/mcp`, `/oauth` and `/.well-known` from Anthropic's servers. A
+  Cloudflare rule that challenges bots on those paths stops the connector from
+  signing in.
+- MCP sessions live in the backend's memory, which one replica can afford. After
+  a restart a connected agent gets a 404 for its old session and opens a new
+  one, as the protocol tells it to. Tokens are in Postgres and survive.
 - The `befree-auth` Secret holds the login password and the key that signs the
   session cookie. Losing `session-key` logs everyone out on the next restart.
   Nothing else breaks.

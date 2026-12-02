@@ -1,7 +1,7 @@
 /** Everything the app knows about the backend. One place, typed. */
 
 export type TransactionType = 'EXPENSE' | 'INCOME';
-export type Source = 'MANUAL' | 'WHATSAPP' | 'OPEN_BANKING';
+export type Source = 'MANUAL' | 'WHATSAPP' | 'OPEN_BANKING' | 'MCP';
 
 export interface Transaction {
   id: number;
@@ -117,6 +117,24 @@ export interface Settings {
   month: string;
   from: string;
   to: string;
+}
+
+/** What the consent screen shows about an app asking to connect. */
+export interface Consent {
+  app: string;
+  /** Where the browser goes once you answer. */
+  redirectHost: string;
+  /** True when that is a program on this machine and not a website. */
+  local: boolean;
+}
+
+/** An outside app you let in through the MCP endpoint. */
+export interface Connection {
+  id: number;
+  app: string;
+  writeAccess: boolean;
+  connectedAt: string;
+  lastUsedAt: string | null;
 }
 
 /** Thrown for any non-2xx so callers can branch on 401 without parsing text. */
@@ -317,6 +335,19 @@ export const api = {
 
   clearMonthStartDay: (month: string) =>
     request<Settings>(`/api/settings/months/${month}`, { method: 'DELETE' }),
+
+  /** The query string is the app's own request, passed on exactly as it arrived. */
+  consent: (search: string) => request<Consent>(`/api/oauth/authorize${search}`),
+
+  decide: (search: string, approve: boolean, write: boolean) =>
+    request<{ redirect: string }>(`/api/oauth/authorize${search}`, {
+      method: 'POST',
+      body: JSON.stringify({ approve, write }),
+    }),
+
+  connections: () => request<Connection[]>('/api/oauth/connections'),
+
+  disconnect: (id: number) => request<void>(`/api/oauth/connections/${id}`, { method: 'DELETE' }),
 
   chat: (message: string) =>
     request<{ reply: string }>('/api/chat', { method: 'POST', body: JSON.stringify({ message }) }),

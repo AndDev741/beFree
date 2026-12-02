@@ -15,6 +15,8 @@ import { Budgets } from './Budgets';
 import { Goals } from './Goals';
 import { Loans } from './Loans';
 import { Assistant } from './Assistant';
+import { Consent } from './Consent';
+import { Connections } from './Connections';
 
 export type View = 'dash' | 'tx' | 'budgets' | 'goals' | 'loans';
 
@@ -91,6 +93,8 @@ export function App() {
 
   if (booting) return <div className="loginwrap" />;
   if (!session) return <Login onSignedIn={check} />;
+  // An outside app asking for access lands here, and gets its answer only after the login above
+  if (window.location.pathname === '/oauth/authorize') return <Consent />;
   if (!month) return <div className="loginwrap" />;
 
   const startDay = cycle?.startDay ?? session.monthStartDay;
@@ -203,6 +207,11 @@ export function App() {
                   ? `${monthLabel(month)} corre de ${spanLabel(cycle.from, cycle.to)}. Um mês acaba onde o seguinte começa, por isso mudar um dia move só essa fronteira.`
                   : 'Cada mês vai do dia 1 ao último dia.'}
               </p>
+
+              <div className="chead popsection">
+                <span className="ctitle">Aplicações ligadas</span>
+              </div>
+              <Connections />
             </div>
           )}
         </div>
