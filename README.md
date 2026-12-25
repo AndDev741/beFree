@@ -157,6 +157,8 @@ cd backend && ./mvnw test -Dtest=OpenApiFileTest -Dopenapi.write=true
 cd ../frontend && npm run contract && npm run typecheck
 ```
 
+The same test keeps `backend/mcp-tools.json`, the list of tools `/mcp` offers to an outside agent.
+
 What the code cannot say (the login form and `/mcp`, which belong to Quarkus) is in `backend/src/main/resources/META-INF/openapi.yaml`.
 
 ## Deploy

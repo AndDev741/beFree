@@ -1,0 +1,712 @@
+[ {
+  "annotations" : {
+    "destructiveHint" : false,
+    "idempotentHint" : true,
+    "openWorldHint" : false,
+    "readOnlyHint" : false,
+    "title" : "Archive a goal"
+  },
+  "description" : "Archive a savings goal the owner is done with, reached or not. It leaves the active goals and takes no more money, and it keeps its history. Use this, not deleteGoal, when the record should stay.",
+  "inputSchema" : {
+    "properties" : {
+      "goalName" : {
+        "description" : "Name of an existing goal",
+        "type" : "string"
+      }
+    },
+    "required" : [ "goalName" ],
+    "type" : "object"
+  },
+  "name" : "archiveGoal"
+}, {
+  "annotations" : {
+    "destructiveHint" : false,
+    "idempotentHint" : true,
+    "openWorldHint" : false,
+    "readOnlyHint" : true,
+    "title" : "Budget status"
+  },
+  "description" : "How each budget stands in a month: the limit, what was spent and what is left per category. A budget is a monthly spending limit for one category, and spending is summed from the month's transactions, never entered by hand. Use it to answer whether something is affordable.",
+  "inputSchema" : {
+    "properties" : {
+      "month" : {
+        "description" : "Month as yyyy-MM. Leave out for the current month",
+        "type" : "string"
+      }
+    },
+    "required" : [ ],
+    "type" : "object"
+  },
+  "name" : "budgetStatus"
+}, {
+  "annotations" : {
+    "destructiveHint" : false,
+    "idempotentHint" : true,
+    "openWorldHint" : false,
+    "readOnlyHint" : false,
+    "title" : "Close a loan"
+  },
+  "description" : "Close a loan by hand: when it was paid back in another currency and the owner says the conversion adds up, when they forgive it, or when it was settled some other way. Only the owner decides that.",
+  "inputSchema" : {
+    "properties" : {
+      "loanId" : {
+        "description" : "Loan id from listLoans",
+        "type" : "integer"
+      },
+      "note" : {
+        "description" : "How it was settled",
+        "type" : "string"
+      }
+    },
+    "required" : [ "loanId" ],
+    "type" : "object"
+  },
+  "name" : "closeLoan"
+}, {
+  "annotations" : {
+    "destructiveHint" : false,
+    "idempotentHint" : false,
+    "openWorldHint" : false,
+    "readOnlyHint" : false,
+    "title" : "Contribute to a goal"
+  },
+  "description" : "Put money into a savings goal, or take it back out with a negative amount. This is savings, not spending: never also record it as a transaction.",
+  "inputSchema" : {
+    "properties" : {
+      "amount" : {
+        "description" : "Amount in EUR. Negative takes money back out",
+        "type" : "number"
+      },
+      "date" : {
+        "description" : "Day it happened as yyyy-MM-dd. Leave out for today",
+        "type" : "string"
+      },
+      "goalName" : {
+        "description" : "Name of an existing goal",
+        "type" : "string"
+      },
+      "note" : {
+        "description" : "Short note",
+        "type" : "string"
+      }
+    },
+    "required" : [ "goalName", "amount" ],
+    "type" : "object"
+  },
+  "name" : "contributeToGoal"
+}, {
+  "annotations" : {
+    "destructiveHint" : false,
+    "idempotentHint" : true,
+    "openWorldHint" : false,
+    "readOnlyHint" : false,
+    "title" : "Create a category"
+  },
+  "description" : "Create a category. Only when the owner asks for a new one; otherwise use the closest existing category.",
+  "inputSchema" : {
+    "properties" : {
+      "name" : {
+        "description" : "Category name",
+        "type" : "string"
+      }
+    },
+    "required" : [ "name" ],
+    "type" : "object"
+  },
+  "name" : "createCategory"
+}, {
+  "annotations" : {
+    "destructiveHint" : false,
+    "idempotentHint" : false,
+    "openWorldHint" : false,
+    "readOnlyHint" : false,
+    "title" : "Create a goal"
+  },
+  "description" : "Create a savings goal. Money the owner already had put by goes in alreadySaved, not in contributeToGoal: it was not set aside this month and must not be counted as if it were.",
+  "inputSchema" : {
+    "properties" : {
+      "alreadySaved" : {
+        "description" : "Amount in EUR already saved for this before today",
+        "type" : "number"
+      },
+      "description" : {
+        "description" : "Short description",
+        "type" : "string"
+      },
+      "name" : {
+        "description" : "Goal name, for example Férias",
+        "type" : "string"
+      },
+      "target" : {
+        "description" : "Target amount in EUR",
+        "type" : "number"
+      },
+      "targetDate" : {
+        "description" : "Target day as yyyy-MM-dd",
+        "type" : "string"
+      }
+    },
+    "required" : [ "name", "target" ],
+    "type" : "object"
+  },
+  "name" : "createGoal"
+}, {
+  "annotations" : {
+    "destructiveHint" : true,
+    "idempotentHint" : true,
+    "openWorldHint" : false,
+    "readOnlyHint" : false,
+    "title" : "Delete a category"
+  },
+  "description" : "Delete a category. Its transactions move to moveToCategory, which merges the two, or become uncategorised when that is left out.",
+  "inputSchema" : {
+    "properties" : {
+      "moveToCategory" : {
+        "description" : "Existing category that takes over its transactions",
+        "type" : "string"
+      },
+      "name" : {
+        "description" : "Category to delete",
+        "type" : "string"
+      }
+    },
+    "required" : [ "name" ],
+    "type" : "object"
+  },
+  "name" : "deleteCategory"
+}, {
+  "annotations" : {
+    "destructiveHint" : true,
+    "idempotentHint" : true,
+    "openWorldHint" : false,
+    "readOnlyHint" : false,
+    "title" : "Delete a goal"
+  },
+  "description" : "Delete a savings goal and its contributions for good. Expenses it paid for stay in the ledger as normal expenses. Confirm with the owner first.",
+  "inputSchema" : {
+    "properties" : {
+      "goalName" : {
+        "description" : "Name of an existing goal",
+        "type" : "string"
+      }
+    },
+    "required" : [ "goalName" ],
+    "type" : "object"
+  },
+  "name" : "deleteGoal"
+}, {
+  "annotations" : {
+    "destructiveHint" : true,
+    "idempotentHint" : true,
+    "openWorldHint" : false,
+    "readOnlyHint" : false,
+    "title" : "Delete a loan"
+  },
+  "description" : "Delete a loan and its repayments for good, only for one recorded by mistake. To finish a real loan use closeLoan. Confirm with the owner first.",
+  "inputSchema" : {
+    "properties" : {
+      "loanId" : {
+        "description" : "Loan id from listLoans",
+        "type" : "integer"
+      }
+    },
+    "required" : [ "loanId" ],
+    "type" : "object"
+  },
+  "name" : "deleteLoan"
+}, {
+  "annotations" : {
+    "destructiveHint" : true,
+    "idempotentHint" : true,
+    "openWorldHint" : false,
+    "readOnlyHint" : false,
+    "title" : "Delete a transaction"
+  },
+  "description" : "Delete one transaction for good. Confirm with the owner first, and before deleting several show them exactly which ones.",
+  "inputSchema" : {
+    "properties" : {
+      "transactionId" : {
+        "description" : "Transaction id, as listTransactions shows it",
+        "type" : "integer"
+      }
+    },
+    "required" : [ "transactionId" ],
+    "type" : "object"
+  },
+  "name" : "deleteTransaction"
+}, {
+  "annotations" : {
+    "destructiveHint" : false,
+    "idempotentHint" : true,
+    "openWorldHint" : false,
+    "readOnlyHint" : true,
+    "title" : "Goal progress"
+  },
+  "description" : "Every savings goal still in play: what is saved, the target, and what to put aside each month to get there. A goal is money set aside for later. Archived goals are left out unless includeArchived is true.",
+  "inputSchema" : {
+    "properties" : {
+      "includeArchived" : {
+        "description" : "true to also list archived goals",
+        "type" : "boolean"
+      }
+    },
+    "required" : [ ],
+    "type" : "object"
+  },
+  "name" : "goalProgress"
+}, {
+  "annotations" : {
+    "destructiveHint" : false,
+    "idempotentHint" : true,
+    "openWorldHint" : false,
+    "readOnlyHint" : true,
+    "title" : "List categories"
+  },
+  "description" : "Every category name that exists. Call it before assigning a category.",
+  "inputSchema" : {
+    "properties" : { },
+    "required" : [ ],
+    "type" : "object"
+  },
+  "name" : "listCategories"
+}, {
+  "annotations" : {
+    "destructiveHint" : false,
+    "idempotentHint" : true,
+    "openWorldHint" : false,
+    "readOnlyHint" : true,
+    "title" : "List loans"
+  },
+  "description" : "Loans still owed to the owner, with what each person still owes. Use it for any question about who owes them money. includeClosed also lists loans that were paid back or closed.",
+  "inputSchema" : {
+    "properties" : {
+      "includeClosed" : {
+        "description" : "true to also list paid back and closed loans",
+        "type" : "boolean"
+      }
+    },
+    "required" : [ ],
+    "type" : "object"
+  },
+  "name" : "listLoans"
+}, {
+  "annotations" : {
+    "destructiveHint" : false,
+    "idempotentHint" : true,
+    "openWorldHint" : false,
+    "readOnlyHint" : true,
+    "title" : "List transactions"
+  },
+  "description" : "List a month's transactions, newest first, each with its id, day, type, amount, description and category.",
+  "inputSchema" : {
+    "properties" : {
+      "limit" : {
+        "description" : "Maximum number of rows, up to 200. Leave out for 10",
+        "type" : "integer"
+      },
+      "month" : {
+        "description" : "Month as yyyy-MM. Leave out for the current month",
+        "type" : "string"
+      }
+    },
+    "required" : [ ],
+    "type" : "object"
+  },
+  "name" : "listTransactions"
+}, {
+  "annotations" : {
+    "destructiveHint" : false,
+    "idempotentHint" : true,
+    "openWorldHint" : false,
+    "readOnlyHint" : false,
+    "title" : "Mark a goal reached"
+  },
+  "description" : "Mark a savings goal as reached, or put it back to still saving. A reached goal stops asking for monthly contributions even while it is being spent.",
+  "inputSchema" : {
+    "properties" : {
+      "achieved" : {
+        "description" : "true when it is done, false to start saving for it again. Leave out for true",
+        "type" : "boolean"
+      },
+      "goalName" : {
+        "description" : "Name of an existing goal",
+        "type" : "string"
+      }
+    },
+    "required" : [ "goalName" ],
+    "type" : "object"
+  },
+  "name" : "markGoalAchieved"
+}, {
+  "annotations" : {
+    "destructiveHint" : false,
+    "idempotentHint" : true,
+    "openWorldHint" : false,
+    "readOnlyHint" : true,
+    "title" : "Days in a month"
+  },
+  "description" : "Which days a month covers, and whether its start day is the usual one or set for that month only.",
+  "inputSchema" : {
+    "properties" : {
+      "month" : {
+        "description" : "Month as yyyy-MM. Leave out for the current month",
+        "type" : "string"
+      }
+    },
+    "required" : [ ],
+    "type" : "object"
+  },
+  "name" : "monthDates"
+}, {
+  "annotations" : {
+    "destructiveHint" : false,
+    "idempotentHint" : true,
+    "openWorldHint" : false,
+    "readOnlyHint" : true,
+    "title" : "Monthly summary"
+  },
+  "description" : "A month in numbers: expenses by category, total expenses, total income and the balance. Use it for any question about spending, and quote its totals instead of adding amounts up yourself.",
+  "inputSchema" : {
+    "properties" : {
+      "month" : {
+        "description" : "Month as yyyy-MM. Leave out for the current month",
+        "type" : "string"
+      }
+    },
+    "required" : [ ],
+    "type" : "object"
+  },
+  "name" : "monthlySummary"
+}, {
+  "annotations" : {
+    "destructiveHint" : false,
+    "idempotentHint" : false,
+    "openWorldHint" : false,
+    "readOnlyHint" : false,
+    "title" : "Record a loan"
+  },
+  "description" : "Start tracking money the owner lent to someone. When the money left their account, first record the expense with recordTransaction in the loan category, then pass that transaction's id here so the loan points at it.",
+  "inputSchema" : {
+    "properties" : {
+      "amount" : {
+        "description" : "Amount lent, positive",
+        "type" : "number"
+      },
+      "currency" : {
+        "description" : "Currency code such as EUR or BRL. Leave out for EUR",
+        "type" : "string"
+      },
+      "date" : {
+        "description" : "Day it was lent as yyyy-MM-dd. Leave out for today",
+        "type" : "string"
+      },
+      "description" : {
+        "description" : "What it was for",
+        "type" : "string"
+      },
+      "person" : {
+        "description" : "Who borrowed it, as the owner calls them",
+        "type" : "string"
+      },
+      "transactionId" : {
+        "description" : "Id of the expense transaction that paid it out",
+        "type" : "integer"
+      }
+    },
+    "required" : [ "person", "amount" ],
+    "type" : "object"
+  },
+  "name" : "recordLoan"
+}, {
+  "annotations" : {
+    "destructiveHint" : false,
+    "idempotentHint" : false,
+    "openWorldHint" : false,
+    "readOnlyHint" : false,
+    "title" : "Record a loan repayment"
+  },
+  "description" : "Record money someone paid back on a loan. Get the loan id from listLoans. The money may come back in another currency than the loan; it is then listed beside the loan and never converted. Do not also record a transaction for it unless the owner asks.",
+  "inputSchema" : {
+    "properties" : {
+      "amount" : {
+        "description" : "Amount paid back, positive",
+        "type" : "number"
+      },
+      "currency" : {
+        "description" : "Currency of the money that came back. Leave out for the loan's own currency",
+        "type" : "string"
+      },
+      "date" : {
+        "description" : "Day it came back as yyyy-MM-dd. Leave out for today",
+        "type" : "string"
+      },
+      "loanId" : {
+        "description" : "Loan id from listLoans",
+        "type" : "integer"
+      },
+      "note" : {
+        "description" : "Short note",
+        "type" : "string"
+      }
+    },
+    "required" : [ "loanId", "amount" ],
+    "type" : "object"
+  },
+  "name" : "recordLoanRepayment"
+}, {
+  "annotations" : {
+    "destructiveHint" : false,
+    "idempotentHint" : false,
+    "openWorldHint" : false,
+    "readOnlyHint" : false,
+    "title" : "Record a transaction"
+  },
+  "description" : "Record one expense or income. Call it once per item. A refund is recorded as INCOME, because amounts are never negative. The result gives the id, the day saved and, for an expense, how its category's budget stands that month.",
+  "inputSchema" : {
+    "properties" : {
+      "amount" : {
+        "description" : "Positive amount in EUR, for example 12.50",
+        "type" : "number"
+      },
+      "categoryName" : {
+        "description" : "Name of an existing category from listCategories. Leave out to record it uncategorised",
+        "type" : "string"
+      },
+      "date" : {
+        "description" : "Day it happened as yyyy-MM-dd. Leave out for today",
+        "type" : "string"
+      },
+      "description" : {
+        "description" : "Short description",
+        "type" : "string"
+      },
+      "fromGoal" : {
+        "description" : "Name of a savings goal this expense was paid out of. Leave out when it came out of this month's money",
+        "type" : "string"
+      },
+      "type" : {
+        "description" : "EXPENSE or INCOME",
+        "enum" : [ "EXPENSE", "INCOME" ],
+        "type" : "string"
+      }
+    },
+    "required" : [ "amount", "type" ],
+    "type" : "object"
+  },
+  "name" : "recordTransaction"
+}, {
+  "annotations" : {
+    "destructiveHint" : true,
+    "idempotentHint" : true,
+    "openWorldHint" : false,
+    "readOnlyHint" : false,
+    "title" : "Remove a budget"
+  },
+  "description" : "Remove a category's budget for one month.",
+  "inputSchema" : {
+    "properties" : {
+      "categoryName" : {
+        "description" : "Name of an existing category",
+        "type" : "string"
+      },
+      "month" : {
+        "description" : "Month as yyyy-MM. Leave out for the current month",
+        "type" : "string"
+      }
+    },
+    "required" : [ "categoryName" ],
+    "type" : "object"
+  },
+  "name" : "removeBudget"
+}, {
+  "annotations" : {
+    "destructiveHint" : true,
+    "idempotentHint" : true,
+    "openWorldHint" : false,
+    "readOnlyHint" : false,
+    "title" : "Rename a category"
+  },
+  "description" : "Rename a category. Its transactions and budgets keep pointing at it.",
+  "inputSchema" : {
+    "properties" : {
+      "currentName" : {
+        "description" : "Current name",
+        "type" : "string"
+      },
+      "newName" : {
+        "description" : "New name",
+        "type" : "string"
+      }
+    },
+    "required" : [ "currentName", "newName" ],
+    "type" : "object"
+  },
+  "name" : "renameCategory"
+}, {
+  "annotations" : {
+    "destructiveHint" : false,
+    "idempotentHint" : true,
+    "openWorldHint" : false,
+    "readOnlyHint" : false,
+    "title" : "Reopen a loan"
+  },
+  "description" : "Reopen a loan that was closed by mistake, so it counts as owed again.",
+  "inputSchema" : {
+    "properties" : {
+      "loanId" : {
+        "description" : "Loan id from listLoans with includeClosed",
+        "type" : "integer"
+      }
+    },
+    "required" : [ "loanId" ],
+    "type" : "object"
+  },
+  "name" : "reopenLoan"
+}, {
+  "annotations" : {
+    "destructiveHint" : true,
+    "idempotentHint" : true,
+    "openWorldHint" : false,
+    "readOnlyHint" : false,
+    "title" : "Set a budget"
+  },
+  "description" : "Set or change a category's spending limit for one month.",
+  "inputSchema" : {
+    "properties" : {
+      "categoryName" : {
+        "description" : "Name of an existing category",
+        "type" : "string"
+      },
+      "limitAmount" : {
+        "description" : "Limit in EUR, positive",
+        "type" : "number"
+      },
+      "month" : {
+        "description" : "Month as yyyy-MM. Leave out for the current month",
+        "type" : "string"
+      }
+    },
+    "required" : [ "categoryName", "limitAmount" ],
+    "type" : "object"
+  },
+  "name" : "setBudget"
+}, {
+  "annotations" : {
+    "destructiveHint" : true,
+    "idempotentHint" : true,
+    "openWorldHint" : false,
+    "readOnlyHint" : false,
+    "title" : "Recategorise a transaction"
+  },
+  "description" : "Move an existing transaction to another category.",
+  "inputSchema" : {
+    "properties" : {
+      "categoryName" : {
+        "description" : "Name of an existing category",
+        "type" : "string"
+      },
+      "transactionId" : {
+        "description" : "Transaction id, as listTransactions shows it",
+        "type" : "integer"
+      }
+    },
+    "required" : [ "transactionId", "categoryName" ],
+    "type" : "object"
+  },
+  "name" : "setCategory"
+}, {
+  "annotations" : {
+    "destructiveHint" : true,
+    "idempotentHint" : true,
+    "openWorldHint" : false,
+    "readOnlyHint" : false,
+    "title" : "Set a month's start day"
+  },
+  "description" : "Save the day a month starts on, when the owner says pay day moved. It changes that month only, unless everyMonth is true, which changes the usual start day.",
+  "inputSchema" : {
+    "properties" : {
+      "day" : {
+        "description" : "Day of the calendar month it starts on, 1 to 28",
+        "type" : "integer"
+      },
+      "everyMonth" : {
+        "description" : "true when every month starts on this day",
+        "type" : "boolean"
+      },
+      "month" : {
+        "description" : "Month as yyyy-MM. Leave out for the current month",
+        "type" : "string"
+      }
+    },
+    "required" : [ "day" ],
+    "type" : "object"
+  },
+  "name" : "setMonthStart"
+}, {
+  "annotations" : {
+    "destructiveHint" : false,
+    "idempotentHint" : true,
+    "openWorldHint" : false,
+    "readOnlyHint" : true,
+    "title" : "Today and the current month"
+  },
+  "description" : "What day it is for the owner and which month is running. Their months follow their pay cycle and are labelled by the month they pay for, so 2026-12 may start in late November. Call this before anything that depends on today or on a month.",
+  "inputSchema" : {
+    "properties" : { },
+    "required" : [ ],
+    "type" : "object"
+  },
+  "name" : "today"
+}, {
+  "annotations" : {
+    "destructiveHint" : false,
+    "idempotentHint" : true,
+    "openWorldHint" : false,
+    "readOnlyHint" : false,
+    "title" : "Unarchive a goal"
+  },
+  "description" : "Bring an archived savings goal back to the active goals.",
+  "inputSchema" : {
+    "properties" : {
+      "goalName" : {
+        "description" : "Name of an archived goal",
+        "type" : "string"
+      }
+    },
+    "required" : [ "goalName" ],
+    "type" : "object"
+  },
+  "name" : "unarchiveGoal"
+}, {
+  "annotations" : {
+    "destructiveHint" : true,
+    "idempotentHint" : true,
+    "openWorldHint" : false,
+    "readOnlyHint" : false,
+    "title" : "Edit a transaction"
+  },
+  "description" : "Change an existing transaction's amount, description or day. An argument left out keeps its value.",
+  "inputSchema" : {
+    "properties" : {
+      "amount" : {
+        "description" : "New positive amount in EUR",
+        "type" : "number"
+      },
+      "date" : {
+        "description" : "New day as yyyy-MM-dd",
+        "type" : "string"
+      },
+      "description" : {
+        "description" : "New description",
+        "type" : "string"
+      },
+      "transactionId" : {
+        "description" : "Transaction id, as listTransactions shows it",
+        "type" : "integer"
+      }
+    },
+    "required" : [ "transactionId" ],
+    "type" : "object"
+  },
+  "name" : "updateTransaction"
+} ]
