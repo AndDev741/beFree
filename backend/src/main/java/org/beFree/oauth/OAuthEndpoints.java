@@ -6,6 +6,9 @@ import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
+import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
+import org.eclipse.microprofile.openapi.annotations.responses.APIResponseSchema;
+import org.eclipse.microprofile.openapi.annotations.security.SecurityRequirements;
 import org.jboss.resteasy.reactive.RestForm;
 import org.jboss.resteasy.reactive.RestResponse;
 import org.jboss.resteasy.reactive.server.ServerExceptionMapper;
@@ -18,6 +21,7 @@ import org.jboss.resteasy.reactive.server.ServerExceptionMapper;
  * serves it and talks to {@link OAuthConsentResource} behind the login.
  */
 @Path("/oauth")
+@SecurityRequirements
 @Produces(MediaType.APPLICATION_JSON)
 public class OAuthEndpoints {
 
@@ -26,6 +30,7 @@ public class OAuthEndpoints {
 
     @POST
     @Path("/register")
+    @APIResponseSchema(value = OAuthDto.Registered.class, responseCode = "201")
     @Consumes(MediaType.APPLICATION_JSON)
     public RestResponse<OAuthDto.Registered> register(OAuthDto.Registration request) {
         return RestResponse.status(RestResponse.Status.CREATED, oauth.register(request));
@@ -55,6 +60,7 @@ public class OAuthEndpoints {
 
     @POST
     @Path("/revoke")
+    @APIResponse(responseCode = "200", description = "Revoked, or there was nothing to revoke")
     @Consumes(MediaType.APPLICATION_FORM_URLENCODED)
     public RestResponse<Void> revoke(@RestForm("token") String token) {
         oauth.revoke(token);

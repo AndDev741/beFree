@@ -1,0 +1,2132 @@
+{
+  "components" : {
+    "schemas" : {
+      "AuthorizationServer" : {
+        "properties" : {
+          "authorization_endpoint" : {
+            "type" : "string"
+          },
+          "code_challenge_methods_supported" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "grant_types_supported" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "issuer" : {
+            "type" : "string"
+          },
+          "registration_endpoint" : {
+            "type" : "string"
+          },
+          "response_types_supported" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "revocation_endpoint" : {
+            "type" : "string"
+          },
+          "revocation_endpoint_auth_methods_supported" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "token_endpoint" : {
+            "type" : "string"
+          },
+          "token_endpoint_auth_methods_supported" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        },
+        "type" : "object"
+      },
+      "BudgetRequest" : {
+        "properties" : {
+          "category" : {
+            "type" : "string"
+          },
+          "limitAmount" : {
+            "type" : "number"
+          },
+          "month" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "BudgetView" : {
+        "properties" : {
+          "category" : {
+            "type" : "string"
+          },
+          "limitAmount" : {
+            "type" : "number"
+          },
+          "overspent" : {
+            "type" : "boolean"
+          },
+          "percentUsed" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "remaining" : {
+            "type" : "number"
+          },
+          "spent" : {
+            "type" : "number"
+          }
+        },
+        "type" : "object"
+      },
+      "Category" : {
+        "properties" : {
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "owner" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "CategorySpend" : {
+        "properties" : {
+          "amount" : {
+            "type" : "number"
+          },
+          "category" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "ChatReply" : {
+        "properties" : {
+          "reply" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "ChatRequest" : {
+        "properties" : {
+          "message" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "CloseRequest" : {
+        "properties" : {
+          "note" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "Connection" : {
+        "properties" : {
+          "app" : {
+            "type" : "string"
+          },
+          "connectedAt" : {
+            "$ref" : "#/components/schemas/Instant"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "lastUsedAt" : {
+            "$ref" : "#/components/schemas/Instant"
+          },
+          "writeAccess" : {
+            "type" : "boolean"
+          }
+        },
+        "type" : "object"
+      },
+      "Consent" : {
+        "properties" : {
+          "app" : {
+            "type" : "string"
+          },
+          "local" : {
+            "type" : "boolean"
+          },
+          "redirectHost" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "ContributionRequest" : {
+        "properties" : {
+          "amount" : {
+            "type" : "number"
+          },
+          "note" : {
+            "type" : "string"
+          },
+          "occurredOn" : {
+            "$ref" : "#/components/schemas/LocalDate"
+          }
+        },
+        "type" : "object"
+      },
+      "Decision" : {
+        "properties" : {
+          "approve" : {
+            "type" : "boolean"
+          },
+          "write" : {
+            "type" : "boolean"
+          }
+        },
+        "type" : "object"
+      },
+      "GoalRequest" : {
+        "properties" : {
+          "achieved" : {
+            "type" : "boolean"
+          },
+          "clearTargetDate" : {
+            "type" : "boolean"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "initial" : {
+            "type" : "number"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "target" : {
+            "type" : "number"
+          },
+          "targetDate" : {
+            "$ref" : "#/components/schemas/LocalDate"
+          }
+        },
+        "type" : "object"
+      },
+      "GoalView" : {
+        "properties" : {
+          "achievedOn" : {
+            "$ref" : "#/components/schemas/LocalDate"
+          },
+          "archivedOn" : {
+            "$ref" : "#/components/schemas/LocalDate"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "initial" : {
+            "type" : "number"
+          },
+          "monthsLeft" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "perMonth" : {
+            "type" : "number"
+          },
+          "percent" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "reached" : {
+            "type" : "boolean"
+          },
+          "remaining" : {
+            "type" : "number"
+          },
+          "saved" : {
+            "type" : "number"
+          },
+          "spent" : {
+            "type" : "number"
+          },
+          "target" : {
+            "type" : "number"
+          },
+          "targetDate" : {
+            "$ref" : "#/components/schemas/LocalDate"
+          }
+        },
+        "type" : "object"
+      },
+      "Instant" : {
+        "examples" : [ "2022-03-10T16:15:50Z" ],
+        "format" : "date-time",
+        "type" : "string"
+      },
+      "LoanRequest" : {
+        "properties" : {
+          "amount" : {
+            "type" : "number"
+          },
+          "clearTransaction" : {
+            "type" : "boolean"
+          },
+          "currency" : {
+            "type" : "string"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "lentOn" : {
+            "$ref" : "#/components/schemas/LocalDate"
+          },
+          "person" : {
+            "type" : "string"
+          },
+          "transactionId" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "LoanView" : {
+        "properties" : {
+          "amount" : {
+            "type" : "number"
+          },
+          "closedOn" : {
+            "$ref" : "#/components/schemas/LocalDate"
+          },
+          "closingNote" : {
+            "type" : "string"
+          },
+          "currency" : {
+            "type" : "string"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "lentOn" : {
+            "$ref" : "#/components/schemas/LocalDate"
+          },
+          "otherCurrencies" : {
+            "additionalProperties" : {
+              "type" : "number"
+            },
+            "type" : "object"
+          },
+          "outstanding" : {
+            "type" : "number"
+          },
+          "percent" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "person" : {
+            "type" : "string"
+          },
+          "repaid" : {
+            "type" : "number"
+          },
+          "repayments" : {
+            "items" : {
+              "$ref" : "#/components/schemas/RepaymentView"
+            },
+            "type" : "array"
+          },
+          "settledOn" : {
+            "$ref" : "#/components/schemas/LocalDate"
+          },
+          "status" : {
+            "type" : "string"
+          },
+          "transactionDescription" : {
+            "type" : "string"
+          },
+          "transactionId" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "LocalDate" : {
+        "examples" : [ "2022-03-10" ],
+        "format" : "date",
+        "type" : "string"
+      },
+      "ProtectedResource" : {
+        "properties" : {
+          "authorization_servers" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "bearer_methods_supported" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "resource" : {
+            "type" : "string"
+          },
+          "resource_name" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "Redirect" : {
+        "properties" : {
+          "redirect" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "Registered" : {
+        "properties" : {
+          "client_id" : {
+            "type" : "string"
+          },
+          "client_id_issued_at" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "client_name" : {
+            "type" : "string"
+          },
+          "grant_types" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "redirect_uris" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "response_types" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "token_endpoint_auth_method" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "Registration" : {
+        "properties" : {
+          "client_name" : {
+            "type" : "string"
+          },
+          "redirect_uris" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        },
+        "type" : "object"
+      },
+      "RepaymentRequest" : {
+        "properties" : {
+          "amount" : {
+            "type" : "number"
+          },
+          "currency" : {
+            "type" : "string"
+          },
+          "note" : {
+            "type" : "string"
+          },
+          "occurredOn" : {
+            "$ref" : "#/components/schemas/LocalDate"
+          }
+        },
+        "type" : "object"
+      },
+      "RepaymentView" : {
+        "properties" : {
+          "amount" : {
+            "type" : "number"
+          },
+          "currency" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "note" : {
+            "type" : "string"
+          },
+          "occurredOn" : {
+            "$ref" : "#/components/schemas/LocalDate"
+          }
+        },
+        "type" : "object"
+      },
+      "Session" : {
+        "properties" : {
+          "assistantEnabled" : {
+            "type" : "boolean"
+          },
+          "monthStartDay" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "username" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "Settings" : {
+        "properties" : {
+          "custom" : {
+            "type" : "boolean"
+          },
+          "defaultStartDay" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "from" : {
+            "$ref" : "#/components/schemas/LocalDate"
+          },
+          "month" : {
+            "type" : "string"
+          },
+          "startDay" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "to" : {
+            "$ref" : "#/components/schemas/LocalDate"
+          }
+        },
+        "type" : "object"
+      },
+      "SettingsRequest" : {
+        "properties" : {
+          "monthStartDay" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "Source" : {
+        "enum" : [ "MANUAL", "WHATSAPP", "OPEN_BANKING", "MCP" ],
+        "type" : "string"
+      },
+      "Summary" : {
+        "properties" : {
+          "budgets" : {
+            "items" : {
+              "$ref" : "#/components/schemas/BudgetView"
+            },
+            "type" : "array"
+          },
+          "byCategory" : {
+            "items" : {
+              "$ref" : "#/components/schemas/CategorySpend"
+            },
+            "type" : "array"
+          },
+          "goals" : {
+            "items" : {
+              "$ref" : "#/components/schemas/GoalView"
+            },
+            "type" : "array"
+          },
+          "income" : {
+            "type" : "number"
+          },
+          "month" : {
+            "type" : "string"
+          },
+          "remaining" : {
+            "type" : "number"
+          },
+          "reserved" : {
+            "type" : "number"
+          },
+          "spent" : {
+            "type" : "number"
+          },
+          "spentFromGoals" : {
+            "type" : "number"
+          }
+        },
+        "type" : "object"
+      },
+      "Tokens" : {
+        "properties" : {
+          "access_token" : {
+            "type" : "string"
+          },
+          "expires_in" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "refresh_token" : {
+            "type" : "string"
+          },
+          "scope" : {
+            "type" : "string"
+          },
+          "token_type" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "TransactionRequest" : {
+        "properties" : {
+          "amount" : {
+            "type" : "number"
+          },
+          "categoryId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "clearCategory" : {
+            "type" : "boolean"
+          },
+          "clearGoal" : {
+            "type" : "boolean"
+          },
+          "currency" : {
+            "type" : "string"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "goalId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "occurredOn" : {
+            "$ref" : "#/components/schemas/LocalDate"
+          },
+          "type" : {
+            "$ref" : "#/components/schemas/TransactionType"
+          }
+        },
+        "type" : "object"
+      },
+      "TransactionResponse" : {
+        "properties" : {
+          "amount" : {
+            "type" : "number"
+          },
+          "category" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "$ref" : "#/components/schemas/Instant"
+          },
+          "currency" : {
+            "type" : "string"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "goal" : {
+            "type" : "string"
+          },
+          "goalId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "occurredOn" : {
+            "$ref" : "#/components/schemas/LocalDate"
+          },
+          "source" : {
+            "$ref" : "#/components/schemas/Source"
+          },
+          "type" : {
+            "$ref" : "#/components/schemas/TransactionType"
+          }
+        },
+        "type" : "object"
+      },
+      "TransactionType" : {
+        "enum" : [ "EXPENSE", "INCOME" ],
+        "type" : "string"
+      }
+    },
+    "securitySchemes" : {
+      "agent" : {
+        "description" : "Access token from POST /oauth/token. Opens /mcp and nothing else.",
+        "scheme" : "bearer",
+        "type" : "http"
+      },
+      "session" : {
+        "description" : "Set by POST /api/login. Lasts 14 days.",
+        "in" : "cookie",
+        "name" : "befree-session",
+        "type" : "apiKey"
+      }
+    }
+  },
+  "info" : {
+    "description" : "One person's finance ledger: transactions, monthly budgets, savings goals and money lent to others. The web app signs in with a form and carries a session cookie. Outside agents register at /oauth, get an access token and use it on /mcp only.",
+    "title" : "beFree API",
+    "version" : "1"
+  },
+  "openapi" : "3.1.0",
+  "paths" : {
+    "/.well-known/oauth-authorization-server" : {
+      "get" : {
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AuthorizationServer"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ ],
+        "summary" : "Authorization Server",
+        "tags" : [ "O Auth Metadata Resource" ]
+      }
+    },
+    "/.well-known/oauth-protected-resource" : {
+      "get" : {
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProtectedResource"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ ],
+        "summary" : "Protected Resource",
+        "tags" : [ "O Auth Metadata Resource" ]
+      }
+    },
+    "/.well-known/oauth-protected-resource/mcp" : {
+      "get" : {
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProtectedResource"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ ],
+        "summary" : "Protected Resource For Mcp",
+        "tags" : [ "O Auth Metadata Resource" ]
+      }
+    },
+    "/api/budgets" : {
+      "get" : {
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "month",
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/BudgetView"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "List",
+        "tags" : [ "Budget Resource" ]
+      },
+      "put" : {
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/BudgetRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/BudgetView"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "description" : "Bad Request"
+          }
+        },
+        "summary" : "Set",
+        "tags" : [ "Budget Resource" ]
+      }
+    },
+    "/api/budgets/{category}" : {
+      "delete" : {
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "category",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "month",
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Remove",
+        "tags" : [ "Budget Resource" ]
+      }
+    },
+    "/api/categories" : {
+      "get" : {
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/Category"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "List",
+        "tags" : [ "Category Resource" ]
+      },
+      "post" : {
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/Category"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Category"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "400" : {
+            "description" : "Bad Request"
+          }
+        },
+        "summary" : "Create",
+        "tags" : [ "Category Resource" ]
+      }
+    },
+    "/api/chat" : {
+      "post" : {
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ChatRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ChatReply"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "description" : "Bad Request"
+          }
+        },
+        "summary" : "Send",
+        "tags" : [ "Chat Resource" ]
+      }
+    },
+    "/api/chat/media" : {
+      "post" : {
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "properties" : {
+                  "file" : {
+                    "format" : "binary",
+                    "type" : "string"
+                  },
+                  "message" : {
+                    "type" : "string"
+                  }
+                },
+                "type" : "object"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ChatReply"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Media",
+        "tags" : [ "Chat Resource" ]
+      }
+    },
+    "/api/goals" : {
+      "get" : {
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "archived",
+          "schema" : {
+            "type" : "boolean"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/GoalView"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "List",
+        "tags" : [ "Goal Resource" ]
+      },
+      "post" : {
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/GoalRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/GoalView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "description" : "Bad Request"
+          }
+        },
+        "summary" : "Create",
+        "tags" : [ "Goal Resource" ]
+      }
+    },
+    "/api/goals/{id}" : {
+      "delete" : {
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Delete",
+        "tags" : [ "Goal Resource" ]
+      },
+      "patch" : {
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/GoalRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/GoalView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Update",
+        "tags" : [ "Goal Resource" ]
+      }
+    },
+    "/api/goals/{id}/archive" : {
+      "delete" : {
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/GoalView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Unarchive",
+        "tags" : [ "Goal Resource" ]
+      },
+      "put" : {
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/GoalView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Archive",
+        "tags" : [ "Goal Resource" ]
+      }
+    },
+    "/api/goals/{id}/contributions" : {
+      "post" : {
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ContributionRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/GoalView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "description" : "Bad Request"
+          }
+        },
+        "summary" : "Contribute",
+        "tags" : [ "Goal Resource" ]
+      }
+    },
+    "/api/loans" : {
+      "get" : {
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "closed",
+          "schema" : {
+            "type" : "boolean"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/LoanView"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "List",
+        "tags" : [ "Loan Resource" ]
+      },
+      "post" : {
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/LoanRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LoanView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "description" : "Bad Request"
+          }
+        },
+        "summary" : "Create",
+        "tags" : [ "Loan Resource" ]
+      }
+    },
+    "/api/loans/untracked" : {
+      "get" : {
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/TransactionResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Untracked",
+        "tags" : [ "Loan Resource" ]
+      }
+    },
+    "/api/loans/{id}" : {
+      "delete" : {
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Delete",
+        "tags" : [ "Loan Resource" ]
+      },
+      "patch" : {
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/LoanRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LoanView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Update",
+        "tags" : [ "Loan Resource" ]
+      }
+    },
+    "/api/loans/{id}/close" : {
+      "delete" : {
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LoanView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Reopen",
+        "tags" : [ "Loan Resource" ]
+      },
+      "put" : {
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CloseRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LoanView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "description" : "Bad Request"
+          }
+        },
+        "summary" : "Close",
+        "tags" : [ "Loan Resource" ]
+      }
+    },
+    "/api/loans/{id}/repayments" : {
+      "post" : {
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RepaymentRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LoanView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "description" : "Bad Request"
+          }
+        },
+        "summary" : "Repay",
+        "tags" : [ "Loan Resource" ]
+      }
+    },
+    "/api/loans/{id}/repayments/{repaymentId}" : {
+      "delete" : {
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "path",
+          "name" : "repaymentId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LoanView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Unrepay",
+        "tags" : [ "Loan Resource" ]
+      }
+    },
+    "/api/login" : {
+      "post" : {
+        "operationId" : "login",
+        "requestBody" : {
+          "content" : {
+            "application/x-www-form-urlencoded" : {
+              "schema" : {
+                "properties" : {
+                  "j_password" : {
+                    "format" : "password",
+                    "type" : "string"
+                  },
+                  "j_username" : {
+                    "type" : "string"
+                  }
+                },
+                "required" : [ "j_username", "j_password" ],
+                "type" : "object"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "Signed in. The session cookie comes in Set-Cookie."
+          },
+          "401" : {
+            "description" : "Wrong user or password."
+          }
+        },
+        "security" : [ ],
+        "summary" : "Sign in",
+        "tags" : [ "Session Resource" ]
+      }
+    },
+    "/api/logout" : {
+      "post" : {
+        "responses" : {
+          "204" : {
+            "description" : "Signed out"
+          }
+        },
+        "security" : [ ],
+        "summary" : "Logout",
+        "tags" : [ "Session Resource" ]
+      }
+    },
+    "/api/oauth/authorize" : {
+      "get" : {
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "client_id",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "code_challenge",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "code_challenge_method",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "redirect_uri",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "response_type",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "state",
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Consent"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Consent",
+        "tags" : [ "O Auth Consent Resource" ]
+      },
+      "post" : {
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "client_id",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "code_challenge",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "code_challenge_method",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "redirect_uri",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "response_type",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "state",
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/Decision"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Redirect"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "description" : "Bad Request"
+          }
+        },
+        "summary" : "Decide",
+        "tags" : [ "O Auth Consent Resource" ]
+      }
+    },
+    "/api/oauth/connections" : {
+      "get" : {
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/Connection"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Connections",
+        "tags" : [ "O Auth Consent Resource" ]
+      }
+    },
+    "/api/oauth/connections/{id}" : {
+      "delete" : {
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Disconnect",
+        "tags" : [ "O Auth Consent Resource" ]
+      }
+    },
+    "/api/session" : {
+      "get" : {
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Session"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "401" : {
+            "description" : "Nobody is signed in"
+          }
+        },
+        "security" : [ ],
+        "summary" : "Get",
+        "tags" : [ "Session Resource" ]
+      }
+    },
+    "/api/settings" : {
+      "get" : {
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "month",
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Settings"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Get",
+        "tags" : [ "Settings Resource" ]
+      },
+      "put" : {
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "month",
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SettingsRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Settings"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "description" : "Bad Request"
+          }
+        },
+        "summary" : "Set",
+        "tags" : [ "Settings Resource" ]
+      }
+    },
+    "/api/settings/months/{month}" : {
+      "delete" : {
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "month",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Settings"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Clear",
+        "tags" : [ "Settings Resource" ]
+      }
+    },
+    "/api/summary" : {
+      "get" : {
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "month",
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Summary"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Get",
+        "tags" : [ "Summary Resource" ]
+      }
+    },
+    "/api/transactions" : {
+      "get" : {
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "month",
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/TransactionResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "List",
+        "tags" : [ "Transaction Resource" ]
+      },
+      "post" : {
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TransactionRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TransactionResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "400" : {
+            "description" : "Bad Request"
+          }
+        },
+        "summary" : "Create",
+        "tags" : [ "Transaction Resource" ]
+      }
+    },
+    "/api/transactions/{id}" : {
+      "delete" : {
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Delete",
+        "tags" : [ "Transaction Resource" ]
+      },
+      "patch" : {
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TransactionRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TransactionResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Update",
+        "tags" : [ "Transaction Resource" ]
+      }
+    },
+    "/mcp" : {
+      "post" : {
+        "description" : "JSON-RPC messages of the Model Context Protocol. Call tools/list for the tools and their arguments.",
+        "operationId" : "mcp",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "type" : "object"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "A JSON-RPC answer"
+          },
+          "401" : {
+            "description" : "No valid access token. WWW-Authenticate points at the OAuth metadata."
+          }
+        },
+        "security" : [ {
+          "agent" : [ ]
+        } ],
+        "summary" : "MCP server (Streamable HTTP)",
+        "tags" : [ "MCP" ]
+      }
+    },
+    "/oauth/register" : {
+      "post" : {
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/Registration"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Registered"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "400" : {
+            "description" : "Bad Request"
+          }
+        },
+        "security" : [ ],
+        "summary" : "Register",
+        "tags" : [ "O Auth Endpoints" ]
+      }
+    },
+    "/oauth/revoke" : {
+      "post" : {
+        "requestBody" : {
+          "content" : {
+            "application/x-www-form-urlencoded" : {
+              "schema" : {
+                "properties" : {
+                  "token" : {
+                    "type" : "string"
+                  }
+                },
+                "type" : "object"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "Revoked, or there was nothing to revoke"
+          },
+          "400" : {
+            "description" : "Bad Request"
+          }
+        },
+        "security" : [ ],
+        "summary" : "Revoke",
+        "tags" : [ "O Auth Endpoints" ]
+      }
+    },
+    "/oauth/token" : {
+      "post" : {
+        "requestBody" : {
+          "content" : {
+            "application/x-www-form-urlencoded" : {
+              "schema" : {
+                "properties" : {
+                  "client_id" : {
+                    "type" : "string"
+                  },
+                  "code" : {
+                    "type" : "string"
+                  },
+                  "code_verifier" : {
+                    "type" : "string"
+                  },
+                  "grant_type" : {
+                    "type" : "string"
+                  },
+                  "redirect_uri" : {
+                    "type" : "string"
+                  },
+                  "refresh_token" : {
+                    "type" : "string"
+                  }
+                },
+                "type" : "object"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Tokens"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "description" : "Bad Request"
+          }
+        },
+        "security" : [ ],
+        "summary" : "Token",
+        "tags" : [ "O Auth Endpoints" ]
+      }
+    },
+    "/webhooks/whatsapp" : {
+      "get" : {
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "hub.challenge",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "hub.mode",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "hub.verify_token",
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "text/plain" : { }
+            },
+            "description" : "The challenge, sent back to Meta"
+          },
+          "403" : {
+            "description" : "Wrong verify token"
+          }
+        },
+        "security" : [ ],
+        "summary" : "Verify",
+        "tags" : [ "Whats App Webhook Resource" ]
+      },
+      "post" : {
+        "parameters" : [ {
+          "in" : "header",
+          "name" : "X-Hub-Signature-256",
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "type" : "string"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : { }
+              }
+            },
+            "description" : "Received. Meta retries anything else"
+          },
+          "401" : {
+            "description" : "Missing or wrong signature"
+          }
+        },
+        "security" : [ ],
+        "summary" : "Receive",
+        "tags" : [ "Whats App Webhook Resource" ]
+      }
+    }
+  },
+  "security" : [ {
+    "session" : [ ]
+  } ],
+  "servers" : [ {
+    "url" : "/"
+  } ]
+}

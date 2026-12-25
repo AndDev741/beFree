@@ -1,0 +1,60 @@
+openapi: 3.1.0
+info:
+  title: beFree API
+  version: "1"
+  description: >-
+    One person's finance ledger: transactions, monthly budgets, savings goals and money lent to others.
+    The web app signs in with a form and carries a session cookie. Outside agents register at /oauth,
+    get an access token and use it on /mcp only.
+servers:
+  - url: /
+security:
+  - session: []
+components:
+  securitySchemes:
+    session:
+      type: apiKey
+      in: cookie
+      name: befree-session
+      description: Set by POST /api/login. Lasts 14 days.
+    agent:
+      type: http
+      scheme: bearer
+      description: Access token from POST /oauth/token. Opens /mcp and nothing else.
+paths:
+  /api/login:
+    post:
+      tags: [Session Resource]
+      summary: Sign in
+      operationId: login
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required: [j_username, j_password]
+              properties:
+                j_username: { type: string }
+                j_password: { type: string, format: password }
+      responses:
+        "200": { description: Signed in. The session cookie comes in Set-Cookie. }
+        "401": { description: Wrong user or password. }
+  /mcp:
+    post:
+      tags: [MCP]
+      summary: MCP server (Streamable HTTP)
+      description: >-
+        JSON-RPC messages of the Model Context Protocol. Call tools/list for the tools and their arguments.
+      operationId: mcp
+      security:
+        - agent: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object }
+      responses:
+        "200": { description: A JSON-RPC answer, or an event stream of them. }
+        "401": { description: No valid access token. WWW-Authenticate points at the OAuth metadata. }

@@ -14,6 +14,7 @@ import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.MediaType;
+import org.eclipse.microprofile.openapi.annotations.responses.APIResponseSchema;
 import org.jboss.resteasy.reactive.RestResponse;
 
 import jakarta.ws.rs.DELETE;
@@ -39,6 +40,7 @@ public class TransactionResource {
     Months months;
 
     @POST
+    @APIResponseSchema(value = TransactionResponse.class, responseCode = "201")
     public RestResponse<TransactionResponse> create(TransactionRequest req) {
         if (req == null) {
             throw new BadRequestException("body is required");
