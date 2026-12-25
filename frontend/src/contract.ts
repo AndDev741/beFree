@@ -15,8 +15,8 @@ type Wire = components['schemas'];
 /** The path of every field of C that W lacks or has with another kind of value; never when all fit. */
 type Mismatch<C, W, P extends string = ''> =
   [NonNullable<W>] extends [NonNullable<C>] ? never
-  // A union of literals narrows a plain string, which the spec has no way to say
-  : [NonNullable<C>] extends [string] ? ([NonNullable<W>] extends [string] ? never : P)
+  // A plain value may be narrower here than in the spec: a union of literals where it says string
+  : [NonNullable<C>] extends [string | number | boolean] ? ([NonNullable<C>] extends [NonNullable<W>] ? never : P)
   : [NonNullable<C>] extends [readonly (infer CI)[]]
     ? ([NonNullable<W>] extends [readonly (infer WI)[]] ? Mismatch<CI, WI, `${P}[]`> : P)
   : [NonNullable<C>] extends [object]
