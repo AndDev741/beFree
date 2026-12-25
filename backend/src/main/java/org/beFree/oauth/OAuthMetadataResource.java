@@ -9,6 +9,7 @@ import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.MediaType;
 
 import java.util.List;
+import org.eclipse.microprofile.openapi.annotations.security.SecurityRequirements;
 
 /**
  * The two documents a client reads before it knows anything else. The 401
@@ -18,6 +19,7 @@ import java.util.List;
  * Open to everyone by design: they describe the door, they do not open it.
  */
 @Path("/.well-known")
+@SecurityRequirements
 @Produces(MediaType.APPLICATION_JSON)
 public class OAuthMetadataResource {
 

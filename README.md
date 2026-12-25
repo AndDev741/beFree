@@ -148,6 +148,17 @@ npm run build   # type check, then bundle
 
 Some bugs only show in the native binary, so the integration tests run against it and sign in for real.
 
+## API spec
+
+`backend/openapi.json` is the OpenAPI spec of the whole backend, generated from the code. A test fails when it is stale, and `frontend/src/contract.ts` checks the web client's types against it. After changing a resource or a DTO:
+
+```sh
+cd backend && ./mvnw test -Dtest=OpenApiFileTest -Dopenapi.write=true
+cd ../frontend && npm run contract && npm run typecheck
+```
+
+What the code cannot say (the login form and `/mcp`, which belong to Quarkus) is in `backend/src/main/resources/META-INF/openapi.yaml`.
+
 ## Deploy
 
 On every push to `main`, CI runs the backend tests, builds a native image and a frontend image, and pushes both to GHCR. Flux in [be-infra](https://github.com/AndDev741/be-infra) picks up the new `:latest` digest and rolls it out within a few minutes. Production is a single k3s node where nginx serves the app and proxies `/api`, `/webhooks`, `/mcp` and `/oauth` to the backend, so the browser, Meta and outside agents talk to one origin. The native image targets x86-64-v2 to run on CPUs without AVX2.

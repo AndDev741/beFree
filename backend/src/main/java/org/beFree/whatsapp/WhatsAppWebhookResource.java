@@ -14,6 +14,8 @@ import jakarta.ws.rs.core.Response;
 import org.beFree.whatsapp.WebhookPayload.Change;
 import org.beFree.whatsapp.WebhookPayload.Entry;
 import org.beFree.whatsapp.WebhookPayload.InboundMessage;
+import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
+import org.eclipse.microprofile.openapi.annotations.security.SecurityRequirements;
 import org.jboss.logging.Logger;
 
 import javax.crypto.Mac;
@@ -27,6 +29,7 @@ import java.util.HexFormat;
  * The only public-facing endpoint in beFree; the tunnel routes nothing else.
  */
 @Path("/webhooks/whatsapp")
+@SecurityRequirements
 public class WhatsAppWebhookResource {
 
     private static final Logger LOG = Logger.getLogger(WhatsAppWebhookResource.class);
@@ -42,6 +45,8 @@ public class WhatsAppWebhookResource {
 
     @GET
     @Produces(MediaType.TEXT_PLAIN)
+    @APIResponse(responseCode = "200", description = "The challenge, sent back to Meta")
+    @APIResponse(responseCode = "403", description = "Wrong verify token")
     public Response verify(@QueryParam("hub.mode") String mode,
                            @QueryParam("hub.verify_token") String token,
                            @QueryParam("hub.challenge") String challenge) {
@@ -53,6 +58,8 @@ public class WhatsAppWebhookResource {
 
     @POST
     @Consumes(MediaType.APPLICATION_JSON)
+    @APIResponse(responseCode = "200", description = "Received. Meta retries anything else")
+    @APIResponse(responseCode = "401", description = "Missing or wrong signature")
     public Response receive(@HeaderParam("X-Hub-Signature-256") String signature, String rawBody) throws Exception {
         if (!signatureValid(signature, rawBody)) {
             LOG.warn("Rejected WhatsApp webhook call with missing or invalid signature");
